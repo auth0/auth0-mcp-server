@@ -8,14 +8,14 @@
     "source": "github"
   },
   "websiteUrl": "https://github.com/auth0/auth0-mcp-server#readme",
-  "version": "0.1.0-beta.10",
+  "version": "0.1.0-beta.19",
   "license": "MIT",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@auth0/auth0-mcp-server",
       "registryBaseUrl": "https://registry.npmjs.org",
-      "version": "0.1.0-beta.10",
+      "version": "0.1.0-beta.19",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
@@ -32,6 +32,12 @@
           "value": "run"
         }
       ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.auth0.com/mcp/management"
     }
   ]
 }
