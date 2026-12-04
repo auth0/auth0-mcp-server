@@ -22,9 +22,13 @@ jobs:
   # ── SCA / Snyk scan via reusable workflow ───────────────────────────────────
   sca:
     uses: auth0/devsecops-tooling/.github/workflows/sca-scan.yml@e29f26478db18ff0bcbe4bc447a8fbd54fbeec9e
-    # All inputs are optional — defaults shown. To override, uncomment `with:` and any line below.
-    # with:
-    #   node-version:     '16'
+    # All inputs are optional. node-version is overridden below; the other defaults are shown
+    # commented out. To override one, add it under `with:`.
+    with:
+      # No committed package-lock.json, so the scan generates one with
+      # `npm install --package-lock-only`. npm 8/10 crash on this package.json
+      # ("Cannot read properties of null (reading 'edgesOut')"); Node 24 ships npm 11, which works.
+      node-version: '24'
     #   java-version:     '11'
     #   go-version:       '1.22'
     #   python-version:   '3.10'
