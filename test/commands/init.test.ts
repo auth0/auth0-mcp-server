@@ -26,6 +26,11 @@ vi.mock('../../src/clients/index.js', () => {
     configure: vi.fn().mockResolvedValue(undefined),
   };
 
+  const mockDevinManager = {
+    getConfigPath: vi.fn(),
+    configure: vi.fn().mockResolvedValue(undefined),
+  };
+
   const mockClaudeCodeManager = {
     getConfigPath: vi.fn(),
     configure: vi.fn().mockResolvedValue(undefined),
@@ -36,6 +41,7 @@ vi.mock('../../src/clients/index.js', () => {
       claude: mockClaudeManager,
       cursor: mockCursorManager,
       windsurf: mockWindsurfManager,
+      devin: mockDevinManager,
       'claude-code': mockClaudeCodeManager,
     },
   };
@@ -65,6 +71,7 @@ describe('Init Module', () => {
   const mockedRequestAuth = vi.mocked(requestAuthorization);
   const mockedClaudeConfigure = vi.mocked(clients.claude.configure);
   const mockedWindsurfConfigure = vi.mocked(clients.windsurf.configure);
+  const mockedDevinConfigure = vi.mocked(clients.devin.configure);
   const mockedCursorConfigure = vi.mocked(clients.cursor.configure);
   const mockedClaudeCodeConfigure = vi.mocked(clients['claude-code'].configure);
   const mockedLog = vi.mocked(log);
@@ -148,6 +155,7 @@ describe('Init Module', () => {
   describe('Client selection', () => {
     it.each([
       ['windsurf', mockedWindsurfConfigure],
+      ['devin', mockedDevinConfigure],
       ['cursor', mockedCursorConfigure],
       ['claude-code', mockedClaudeCodeConfigure],
     ])('should initialize %s client when specified', async (clientType, configMock) => {
@@ -162,6 +170,7 @@ describe('Init Module', () => {
       const allClientMocks = [
         mockedClaudeConfigure,
         mockedWindsurfConfigure,
+        mockedDevinConfigure,
         mockedCursorConfigure,
         mockedClaudeCodeConfigure,
       ];

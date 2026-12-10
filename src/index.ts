@@ -68,6 +68,7 @@ Examples:
   npx ${packageName} init --read-only --client claude
   npx ${packageName} init --tools 'auth0_*_applications' --client windsurf
   npx ${packageName} init --tools 'auth0_list_*,auth0_get_*' --client cursor
+  npx ${packageName} init --client devin
   npx ${packageName} init --auth0-domain <auth0-domain> --auth0-client-id <auth0-client-id> --auth0-client-secret <auth0-client-secret>
   npx ${packageName} run
   npx ${packageName} run --read-only
@@ -83,7 +84,7 @@ program
   .description('Initialize the server (authenticate and configure)')
   .option(
     '--client <client>',
-    'Configure specific client (claude, claude-code, windsurf, cursor, vscode or gemini)',
+    'Configure specific client (claude, claude-code, windsurf, cursor, devin, vscode or gemini)',
     'claude'
   )
   .option(
