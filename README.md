@@ -18,7 +18,7 @@
 
 [MCP (Model Context Protocol)](https://modelcontextprotocol.io/introduction) is an open protocol introduced by Anthropic that standardizes how large language models communicate with external tools, resources or remote services.
 
-Connect Claude, Cursor, or Windsurf to your Auth0 tenant to create apps, deploy Actions, debug logs, and manage users — all without touching the dashboard.
+Connect Claude, Cursor, Windsurf, or Devin to your Auth0 tenant to create apps, deploy Actions, debug logs, and manage users — all without touching the dashboard.
 
 > [!CAUTION]
 > **Beta Software Notice: This software is currently in beta and is provided AS IS without any warranties.**
@@ -91,6 +91,14 @@ You will be prompted to choose a configuration scope:
 
 ```bash
 npx @auth0/auth0-mcp-server init --client windsurf
+```
+
+**Devin CLI**
+
+Note: this covers the standalone [Devin CLI](https://docs.devin.ai/cli/extensibility/mcp/configuration). Devin Desktop (formerly Windsurf) still reads its MCP config from the Windsurf path above.
+
+```bash
+npx @auth0/auth0-mcp-server init --client devin
 ```
 
 **Cursor**

@@ -26,7 +26,7 @@ npm run format           # Prettier format
 
 - `src/tools/` — one file per domain (applications, actions, logs, forms, etc.). Each exports tool definitions and handlers.
 - `src/auth/` — two flows: `device-auth-flow.ts` (browser OAuth2, primary) and `client-credentials-flow.ts` (M2M for private cloud).
-- `src/clients/` — per-client config managers (Claude, Cursor, Windsurf, VS Code, Gemini) that write MCP config into each tool's config file.
+- `src/clients/` — per-client config managers (Claude, Cursor, Windsurf, Devin CLI, VS Code, Gemini) that write MCP config into each tool's config file.
 - `src/commands/` — CLI commands: `init` (auth), `run` (start server), `logout`, `session`.
 - `src/utils/` — shared utilities; notable: `config.ts` (credential loading), `tools.ts` (filtering logic), `response-masker.ts`.
 
