@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.auth0/mcp",
-  "title": "Auth0 MCP Server",
-  "description": "Auth0 MCP Server: Manage Auth0 applications, APIs, actions, logs, and forms using natural language",
+  "title": "Self-Hosted Auth0 MCP Server",
+  "description": "Self-Hosted Auth0 MCP Server: Manage Auth0 applications, APIs, actions, logs, and forms using natural language",
   "repository": {
     "url": "https://github.com/auth0/auth0-mcp-server",
     "source": "github"
