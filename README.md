@@ -1,4 +1,4 @@
-![MCP server for Auth0](https://cdn.auth0.com/website/mcp/assets/mcp-banner-light.png)
+![Self-Hosted Auth0 MCP Server](https://cdn.auth0.com/website/mcp/assets/mcp-banner-light.png)
 
 <div align="center">
 
@@ -30,7 +30,7 @@ Connect Claude, Cursor, or Windsurf to your Auth0 tenant to create apps, deploy 
 >
 > By using this beta software, you acknowledge and accept these conditions.
 
-The Auth0 MCP Server integrates with LLMs and AI agents, allowing you to perform various Auth0 management operations using natural language. For instance, you could simply ask Claude Desktop to perform Auth0 management operations:
+The Self-Hosted Auth0 MCP Server integrates with LLMs and AI agents, allowing you to perform various Auth0 management operations using natural language. For instance, you could simply ask Claude Desktop to perform Auth0 management operations:
 
 - > Create a new Auth0 app and get the domain and client ID
 - > Create and deploy a new Auth0 action to generate a JWT token
@@ -39,7 +39,7 @@ The Auth0 MCP Server integrates with LLMs and AI agents, allowing you to perform
 <br/>
 
 <div align="center">
-  <img src="https://cdn.auth0.com/website/mcp/assets/auth0-mcp-example-demo.gif" alt="Auth0 MCP Server Demo" width="800">
+  <img src="https://cdn.auth0.com/website/mcp/assets/auth0-mcp-example-demo.gif" alt="Self-Hosted Auth0 MCP Server Demo" width="800">
 </div>
 
 ## 🚀 Getting Started
@@ -52,9 +52,9 @@ The Auth0 MCP Server integrates with LLMs and AI agents, allowing you to perform
 
 <br/>
 
-### Install the Auth0 MCP Server
+### Install the Self-Hosted Auth0 MCP Server
 
-Install Auth0 MCP Server and configure it to work with your preferred MCP Client. The `--tools` parameter specifies which tools should be available (defaults to `*` if not provided).
+Install the Self-Hosted Auth0 MCP Server and configure it to work with your preferred MCP Client. The `--tools` parameter specifies which tools should be available (defaults to `*` if not provided).
 
 **Claude Desktop with all tools**
 
@@ -76,7 +76,7 @@ npx @auth0/auth0-mcp-server init --tools 'auth0_list_*,auth0_get_*'
 
 **Claude Code**
 
-Initialize the Auth0 MCP server for Claude Code
+Initialize the Self-Hosted Auth0 MCP Server for Claude Code
 
 ```bash
 npx @auth0/auth0-mcp-server init --client claude-code
@@ -132,7 +132,7 @@ npx @auth0/auth0-mcp-server init --client vscode --tools 'auth0_list_*,auth0_get
 
 **Gemini CLI**
 
-Initialize the gemini MCP server for the Gemini CLI
+Initialize the Self-Hosted Auth0 MCP Server for the Gemini CLI
 
 ```bash
 npx @auth0/auth0-mcp-server init --client gemini
@@ -153,7 +153,7 @@ Authenticate once with Auth0:
 npx @auth0/auth0-mcp-server init
 ```
 
-Then add the Auth0 MCP server to Codex:
+Then add the Self-Hosted Auth0 MCP Server to Codex:
 
 ```bash
 codex mcp add auth0 --env DEBUG=auth0-mcp --env DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus -- npx -y @auth0/auth0-mcp-server run
@@ -175,7 +175,7 @@ Restart Codex after updating the configuration.
 
 **Other MCP Clients**
 
-To use Auth0 MCP Server with any other MCP Client, you can manually add this configuration to the client and restart for changes to take effect:
+To use the Self-Hosted Auth0 MCP Server with any other MCP Client, you can manually add this configuration to the client and restart for changes to take effect:
 
 ```json
 {
@@ -215,7 +215,7 @@ To get a project running with Auth0 from scratch, ask your MCP Client to onboard
 
 ## 🛠️ Supported Tools
 
-The Auth0 MCP Server provides the following tools for Claude to interact with your Auth0 tenant:
+The Self-Hosted Auth0 MCP Server provides the following tools for Claude to interact with your Auth0 tenant:
 
 <div align="center" style="display: flex; justify-content: center; gap: 20px;">
   <img src="https://cdn.auth0.com/website/mcp/assets/help-image-02.png" alt="Supported Tools img" width="400">
@@ -283,7 +283,7 @@ The Auth0 MCP Server provides the following tools for Claude to interact with yo
 
 ### 🔒 Security Best Practices for Tool Access
 
-When configuring the Auth0 MCP Server, it's important to follow security best practices by limiting tool access based on your specific needs. The server provides flexible configuration options that let you control which tools AI assistants can access.
+When configuring the Self-Hosted Auth0 MCP Server, it's important to follow security best practices by limiting tool access based on your specific needs. The server provides flexible configuration options that let you control which tools AI assistants can access.
 
 You can easily restrict tool access using the `--tools` and `--read-only` flags when starting the server:
 
@@ -326,7 +326,7 @@ This approach offers several important benefits:
 
 2. **Better Performance**: Providing fewer tools to AI assistants actually improves performance. When models have access to many tools, they use more of their context window to reason about which tools to use. With a focused set of tools, you'll get faster and more relevant responses.
 
-3. **Resource-Based Access Control**: You can configure different instances of the MCP server with different tool sets based on specific needs - development environments might need full access, while production environments could be limited to read operations only.
+3. **Resource-Based Access Control**: You can configure different instances of the Self-Hosted Auth0 MCP Server with different tool sets based on specific needs - development environments might need full access, while production environments could be limited to read operations only.
 
 4. **Simplified Auditing**: With limited tools, it's easier to track which operations were performed through the AI assistant.
 
@@ -358,7 +358,7 @@ If you discover a vulnerability, please follow our [responsible disclosure proce
 
 ## 🕸️ Architecture
 
-The Auth0 MCP Server implements the Model Context Protocol, allowing Claude to:
+The Self-Hosted Auth0 MCP Server implements the Model Context Protocol, allowing Claude to:
 
 1. Request a list of available Auth0 tools
 2. Call specific tools with parameters
@@ -367,7 +367,7 @@ The Auth0 MCP Server implements the Model Context Protocol, allowing Claude to:
 The server handles authentication, request validation, and secure communication with the Auth0 Management API.
 
 <div align="center">
-  <img src="https://cdn.auth0.com/website/mcp/assets/auth0-mcp-server-hld.png" alt="Auth0 MCP Server HLD" width="800">
+  <img src="https://cdn.auth0.com/website/mcp/assets/auth0-mcp-server-hld.png" alt="Self-Hosted Auth0 MCP Server HLD" width="800">
 </div>
 
 > [!NOTE]
@@ -375,11 +375,11 @@ The server handles authentication, request validation, and secure communication 
 
 ## 🔐 Authentication
 
-The Auth0 MCP Server uses the Auth0 Management API and requires authentication to access your Auth0 tenant.
+The Self-Hosted Auth0 MCP Server uses the Auth0 Management API and requires authentication to access your Auth0 tenant.
 
 ### Initial Setup
 
-To authenticate the MCP Server:
+To authenticate the Self-Hosted Auth0 MCP Server:
 
 ```bash
 npx @auth0/auth0-mcp-server init
@@ -419,7 +419,7 @@ This will start the device authorization flow, allowing you to log in to your Au
 > </details>
 > The `init` command needs to be run whenever:
 >
-> - You're setting up the MCP Server for the first time
+> - You're setting up the Self-Hosted Auth0 MCP Server for the first time
 > - You've logged out from a previous session
 > - You want to switch to a different tenant
 > - Your token has expired
@@ -427,10 +427,10 @@ This will start the device authorization flow, allowing you to log in to your Au
 > The `run` command will automatically check for token validity before starting the server and will provide helpful error messages if authentication is needed.
 
 > [!NOTE]
-> Using the MCP Server will consume Management API rate limits according to the subscription plan. Refer to the [Rate Limit Policy](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy) for more information.
+> Using the Self-Hosted Auth0 MCP Server will consume Management API rate limits according to the subscription plan. Refer to the [Rate Limit Policy](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy) for more information.
 
 > [!TIP]
-> Using the `--no-interaction` flag skips the user interaction (press return) to open the browser during setup. This can be useful if the MCP server is initiated in certain environments like an AI Agent.
+> Using the `--no-interaction` flag skips the user interaction (press return) to open the browser during setup. This can be useful if the Self-Hosted Auth0 MCP Server is initiated in certain environments like an AI Agent.
 
 ### Session Management
 
@@ -460,7 +460,7 @@ The server uses OAuth 2.0 device authorization flow for secure authentication wi
 
 ## 🩺 Troubleshooting
 
-When encountering issues with the Auth0 MCP Server, several troubleshooting options are available to help diagnose and resolve problems.
+When encountering issues with the Self-Hosted Auth0 MCP Server, several troubleshooting options are available to help diagnose and resolve problems.
 
 Start troubleshooting by exploring all available commands and options:
 
@@ -495,13 +495,13 @@ The server provides an interactive scope selection interface during initializati
   ```
 
 > [!NOTE]
-> Selected scopes determine what operations the MCP server can perform on your Auth0 tenant.
+> Selected scopes determine what operations the Self-Hosted Auth0 MCP Server can perform on your Auth0 tenant.
 
 ### ⚙️ Configuration
 
 #### Other MCP Clients:
 
-To use Auth0 MCP Server with any other MCP Client, you can add this configuration to the client and restart for changes to take effect:
+To use the Self-Hosted Auth0 MCP Server with any other MCP Client, you can add this configuration to the client and restart for changes to take effect:
 
 ```json
 {
@@ -566,7 +566,7 @@ For advanced troubleshooting, use the MCP Inspector:
 npx @modelcontextprotocol/inspector -e DEBUG='auth0-mcp' @auth0/auth0-mcp-server run
 ```
 
-For detailed MCP Server logs, run the server in debug mode:
+For detailed Self-Hosted Auth0 MCP Server logs, run the server in debug mode:
 
 ```bash
 DEBUG=auth0-mcp npx @auth0/auth0-mcp-server run
@@ -590,7 +590,7 @@ npm run build
 # Initiate device auth flow
 npx . init
 
-# Configure your MCP Client (e.g. Claude Desktop) with MCP server path
+# Configure your MCP Client (e.g. Claude Desktop) with Self-Hosted Auth0 MCP Server path
 npm run setup
 ```
 
@@ -615,7 +615,7 @@ npm run start
 
 ## 🔒 Security
 
-The Auth0 MCP Server prioritizes security:
+The Self-Hosted Auth0 MCP Server prioritizes security:
 
 - Credentials are stored in the system's secure keychain
 - No sensitive information is stored in plain text
@@ -633,7 +633,7 @@ The Auth0 MCP Server prioritizes security:
 
 ## Anonymized Analytics Disclosure
 
-Anonymized data points are collected during the use of this MCP server. This data includes the MCP version, operating system, timestamp, and other technical details that do not personally identify you.
+Anonymized data points are collected during the use of this Self-Hosted Auth0 MCP Server. This data includes the MCP version, operating system, timestamp, and other technical details that do not personally identify you.
 
 Auth0 uses this data to better understand the usage of this tool to prioritize the features, enhancements and fixes that matter most to our users.
 
