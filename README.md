@@ -20,6 +20,9 @@
 
 Connect Claude, Cursor, or Windsurf to your Auth0 tenant to create apps, deploy Actions, debug logs, and manage users — all without touching the dashboard.
 
+> [!TIP]
+> Auth0 also provides a fully managed, **hosted Auth0 MCP Server** that requires no installation and never exposes a Management API token to your client. This repo is the **Self-Hosted** version, intended for local/dev use. See [Choose Your Auth0 MCP Server](https://auth0.com/docs/get-started/auth0-mcp-server/choose-your-auth0-mcp-server) to decide which one fits your use case.
+
 > [!CAUTION]
 > **Beta Software Notice: This software is currently in beta and is provided AS IS without any warranties.**
 >
