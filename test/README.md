@@ -1,6 +1,6 @@
-# Auth0 MCP Server Tests
+# Self-Hosted Auth0 MCP Server Tests
 
-This directory contains tests for the Auth0 MCP Server. The tests are written using [Vitest](https://vitest.dev/) and [MSW](https://mswjs.io/) for mocking HTTP requests.
+This directory contains tests for the Self-Hosted Auth0 MCP Server. The tests are written using [Vitest](https://vitest.dev/) and [MSW](https://mswjs.io/) for mocking HTTP requests.
 
 ## Running Tests
 

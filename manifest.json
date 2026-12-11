@@ -1,10 +1,10 @@
 {
   "manifest_version": "0.3",
   "name": "auth0-mcp-server",
-  "display_name": "Auth0 MCP Server",
+  "display_name": "Self-Hosted Auth0 MCP Server",
   "version": "0.1.0-beta.19",
   "description": "Manage Auth0 applications, APIs, actions, logs, forms, and grants using natural language through MCP.",
-  "long_description": "Auth0 MCP Server is a local Model Context Protocol server for managing an Auth0 tenant with AI tools. It supports applications, resource servers, actions, logs, forms, and application grants, while preserving least-privilege controls through scoped Auth0 access and optional tool filtering.\n\nThis bundle can run with credentials already stored by `auth0-mcp-server init`, or you can provide `AUTH0_TOKEN` and `AUTH0_DOMAIN` directly through the host application's MCP Bundle configuration.",
+  "long_description": "Self-Hosted Auth0 MCP Server is a local Model Context Protocol server for managing an Auth0 tenant with AI tools. It supports applications, resource servers, actions, logs, forms, and application grants, while preserving least-privilege controls through scoped Auth0 access and optional tool filtering.\n\nThis bundle can run with credentials already stored by `auth0-mcp-server init`, or you can provide `AUTH0_TOKEN` and `AUTH0_DOMAIN` directly through the host application's MCP Bundle configuration.",
   "author": {
     "name": "Auth0",
     "url": "https://auth0.com/"
