@@ -11,6 +11,7 @@ import { ClaudeClientManager } from './claude.js';
 import { ClaudeCodeClientManager } from './claude-code.js';
 import { CursorClientManager } from './cursor.js';
 import { WindsurfClientManager } from './windsurf.js';
+import { DevinClientManager } from './devin.js';
 import { VSCodeClientManager } from './vscode.js';
 import { GeminiClientManager } from './gemini.js';
 
@@ -19,6 +20,7 @@ const claude = new ClaudeClientManager();
 const claudeCode = new ClaudeCodeClientManager();
 const cursor = new CursorClientManager();
 const windsurf = new WindsurfClientManager();
+const devin = new DevinClientManager();
 const vscode = new VSCodeClientManager();
 const gemini = new GeminiClientManager();
 
@@ -31,6 +33,7 @@ const gemini = new GeminiClientManager();
  * @property {ClaudeCodeClientManager} 'claude-code' - Manager for the Claude Code CLI.
  * @property {CursorClientManager} cursor - Manager for Cursor code editor.
  * @property {WindsurfClientManager} windsurf - Manager for Windsurf editor.
+ * @property {DevinClientManager} devin - Manager for the Devin CLI.
  * @property {VSCodeClientManager} vscode - Manager for Visual Studio Code.
  * @property {GeminiClientManager} gemini - Manager for the Gemini CLI.
  *
@@ -38,6 +41,7 @@ const gemini = new GeminiClientManager();
  * @see {@link https://claude.ai/download | Claude Code}
  * @see {@link https://www.cursor.com/ | Cursor Code Editor}
  * @see {@link https://windsurf.com/editor | Windsurf Editor}
+ * @see {@link https://docs.devin.ai/cli/extensibility/mcp/configuration | Devin CLI MCP Configuration}
  * @see {@link https://code.visualstudio.com/ | Visual Studio Code}
  * @see {@link https://geminicli.com/docs/ | Gemini CLI Docs}
  */
@@ -46,6 +50,7 @@ export const clients = {
   'claude-code': claudeCode,
   cursor,
   windsurf,
+  devin,
   vscode,
   gemini,
 };

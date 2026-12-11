@@ -62,6 +62,7 @@ describe('Client Implementations', () => {
     // Restore original platform and environment
     Object.defineProperty(process, 'platform', { value: originalPlatform });
     process.env = { ...originalEnv };
+    mockPlatform = 'darwin';
   });
 
   describe('Client Managers', () => {
@@ -75,6 +76,9 @@ describe('Client Implementations', () => {
 
       expect(clients.windsurf).toHaveProperty('getConfigPath');
       expect(clients.windsurf).toHaveProperty('configure');
+
+      expect(clients.devin).toHaveProperty('getConfigPath');
+      expect(clients.devin).toHaveProperty('configure');
 
       expect(clients.vscode).toHaveProperty('getConfigPath');
       expect(clients.vscode).toHaveProperty('configure');
@@ -93,6 +97,9 @@ describe('Client Implementations', () => {
 
       expect(clients.windsurf).toHaveProperty('clientType', 'windsurf');
       expect(clients.windsurf).toHaveProperty('displayName', 'Windsurf');
+
+      expect(clients.devin).toHaveProperty('clientType', 'devin');
+      expect(clients.devin).toHaveProperty('displayName', 'Devin CLI');
 
       expect(clients.vscode).toHaveProperty('clientType', 'vscode');
       expect(clients.vscode).toHaveProperty('displayName', 'VS Code');
@@ -140,6 +147,23 @@ describe('Client Implementations', () => {
         })
       );
       expect(ensureDir).toHaveBeenCalled();
+    });
+
+    it.each([
+      ['darwin', '/home/user/.config/devin'],
+      ['linux', '/home/user/.config/devin'],
+      ['win32', 'C:/Users/user/AppData/Roaming/devin'],
+    ])('should resolve correct config path for Devin CLI on %s', (platform, expectedDir) => {
+      // Arrange
+      mockPlatform = platform;
+      process.env.APPDATA = 'C:/Users/user/AppData/Roaming';
+
+      // Act
+      const configPath = clients.devin.getConfigPath();
+
+      // Assert
+      expect(ensureDir).toHaveBeenCalledWith(expectedDir);
+      expect(configPath).toBe(`${expectedDir}/mcp_config.json`);
     });
 
     it('should resolve correct config path for VS Code on macOS', () => {
