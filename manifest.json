@@ -14,7 +14,7 @@
     "url": "https://github.com/auth0/auth0-mcp-server"
   },
   "homepage": "https://github.com/auth0/auth0-mcp-server#readme",
-  "documentation": "https://auth0.com/docs/get-started/mcp",
+  "documentation": "https://auth0.com/docs/get-started/auth0-mcp-server/configure-self-hosted-mcp-server",
   "support": "https://github.com/auth0/auth0-mcp-server/issues",
   "icon": "icon.png",
   "server": {
@@ -130,14 +130,14 @@
     "auth0_token": {
       "type": "string",
       "title": "Auth0 Management API Token",
-      "description": "Access token for Auth0 Management API requests. Requires AUTH0_DOMAIN to also be set. See https://auth0.com/docs/get-started/mcp for setup instructions.",
+      "description": "Access token for Auth0 Management API requests. Requires AUTH0_DOMAIN to also be set. See https://auth0.com/docs/get-started/auth0-mcp-server/configure-self-hosted-mcp-server for setup instructions.",
       "sensitive": true,
       "required": true
     },
     "auth0_domain": {
       "type": "string",
       "title": "Auth0 Tenant Domain",
-      "description": "Auth0 tenant domain, e.g. your-tenant.auth0.com. Required when AUTH0_TOKEN is provided. See https://auth0.com/docs/get-started/mcp for setup instructions.",
+      "description": "Auth0 tenant domain, e.g. your-tenant.auth0.com. Required when AUTH0_TOKEN is provided. See https://auth0.com/docs/get-started/auth0-mcp-server/configure-self-hosted-mcp-server for setup instructions.",
       "required": true
     },
     "read_only": {
