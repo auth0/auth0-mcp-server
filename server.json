@@ -2,12 +2,19 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.auth0/mcp",
   "title": "Auth0 MCP Server",
-  "description": "Auth0 MCP Server: Manage Auth0 applications, APIs, actions, logs, and forms using natural language",
+  "description": "Set up and debug your Auth0 tenant (apps, APIs, actions, logs, forms) without leaving your agent.",
   "repository": {
     "url": "https://github.com/auth0/auth0-mcp-server",
     "source": "github"
   },
   "websiteUrl": "https://github.com/auth0/auth0-mcp-server#readme",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/auth0/auth0-mcp-server/89e8df431eaea3d4cd4a23fb7b611f575c964de9/icon.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
   "version": "0.1.0-beta.19",
   "license": "MIT",
   "packages": [
