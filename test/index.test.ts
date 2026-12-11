@@ -90,6 +90,7 @@ describe('Index Module', () => {
     expect(helpText).toContain(
       "npx @auth0/auth0-mcp-server init --tools 'auth0_list_*,auth0_get_*' --client cursor"
     );
+    expect(helpText).toContain('npx @auth0/auth0-mcp-server init --client devin');
     expect(helpText).toContain('npx @auth0/auth0-mcp-server run');
   });
 

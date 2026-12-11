@@ -62,6 +62,7 @@ describe('Client Implementations', () => {
     // Restore original platform and environment
     Object.defineProperty(process, 'platform', { value: originalPlatform });
     process.env = { ...originalEnv };
+    mockPlatform = 'darwin';
   });
 
   describe('Client Managers', () => {
@@ -148,17 +149,21 @@ describe('Client Implementations', () => {
       expect(ensureDir).toHaveBeenCalled();
     });
 
-    it('should resolve correct config path for Devin CLI on macOS', () => {
+    it.each([
+      ['darwin', '/home/user/.config/devin'],
+      ['linux', '/home/user/.config/devin'],
+      ['win32', 'C:/Users/user/AppData/Roaming/devin'],
+    ])('should resolve correct config path for Devin CLI on %s', (platform, expectedDir) => {
+      // Arrange
+      mockPlatform = platform;
+      process.env.APPDATA = 'C:/Users/user/AppData/Roaming';
+
       // Act
-      clients.devin.getConfigPath();
+      const configPath = clients.devin.getConfigPath();
 
       // Assert
-      expect(getPlatformPath).toHaveBeenCalledWith(
-        expect.objectContaining({
-          darwin: expect.stringContaining('.config/devin'),
-        })
-      );
-      expect(ensureDir).toHaveBeenCalled();
+      expect(ensureDir).toHaveBeenCalledWith(expectedDir);
+      expect(configPath).toBe(`${expectedDir}/mcp_config.json`);
     });
 
     it('should resolve correct config path for VS Code on macOS', () => {
