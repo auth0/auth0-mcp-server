@@ -33,7 +33,7 @@ const gemini = new GeminiClientManager();
  * @property {ClaudeCodeClientManager} 'claude-code' - Manager for the Claude Code CLI.
  * @property {CursorClientManager} cursor - Manager for Cursor code editor.
  * @property {WindsurfClientManager} windsurf - Manager for Windsurf editor.
- * @property {DevinClientManager} devin - Manager for the Devin CLI.
+ * @property {DevinClientManager} devin - Manager for Devin (CLI and Desktop).
  * @property {VSCodeClientManager} vscode - Manager for Visual Studio Code.
  * @property {GeminiClientManager} gemini - Manager for the Gemini CLI.
  *

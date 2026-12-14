@@ -18,7 +18,7 @@
 
 [MCP (Model Context Protocol)](https://modelcontextprotocol.io/introduction) is an open protocol introduced by Anthropic that standardizes how large language models communicate with external tools, resources or remote services.
 
-Connect Claude, Cursor, Windsurf, or Devin CLI to your Auth0 tenant to create apps, deploy Actions, debug logs, and manage users — all without touching the dashboard.
+Connect Claude, Cursor, Windsurf, or Devin to your Auth0 tenant to create apps, deploy Actions, debug logs, and manage users — all without touching the dashboard.
 
 > [!CAUTION]
 > **Beta Software Notice: This software is currently in beta and is provided AS IS without any warranties.**
@@ -93,11 +93,11 @@ You will be prompted to choose a configuration scope:
 npx @auth0/auth0-mcp-server init --client windsurf
 ```
 
-**Devin CLI**
+**Devin (CLI and Desktop)**
 
-Note: this covers the standalone [Devin CLI](https://docs.devin.ai/cli/extensibility/mcp/configuration). Devin Desktop (formerly Windsurf) still reads its MCP config from the Windsurf path above.
+Writes to `~/.config/devin/mcp_config.json` (or `$XDG_CONFIG_HOME/devin/mcp_config.json` when set; `%APPDATA%\devin\mcp_config.json` on Windows). This file is read by both the [Devin CLI](https://docs.devin.ai/cli/extensibility/mcp/configuration) and Devin Desktop (it is the file opened by Cascade's "Open MCP config file").
 
-Requires Devin CLI v3000.3 or later, which reads MCP servers from `mcp_config.json`. Older versions read them from `config.json` instead and won't load this server, so upgrade first.
+The CLI requires v3000.3 or later, which reads MCP servers from `mcp_config.json`. Older versions read them from `config.json` instead and won't load this server, so upgrade first.
 
 ```bash
 npx @auth0/auth0-mcp-server init --client devin

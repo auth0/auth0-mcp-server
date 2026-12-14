@@ -107,7 +107,7 @@ async function configureClient(clientType: ClientType, options: InitOptions): Pr
  * This function orchestrates the complete initialization process by:
  * 1. Resolving and validating requested scopes
  * 2. Obtaining authorization through the device flow
- * 3. Configuring the selected client (Claude, Claude Code, Windsurf, Cursor, Devin CLI, VS Code or Gemini CLI)
+ * 3. Configuring the selected client (Claude, Claude Code, Windsurf, Cursor, Devin, VS Code or Gemini CLI)
  *
  * @param {InitOptions} options - Configuration options including:
  *   - client: The target client type to configure ('claude', 'claude-code', 'windsurf', 'cursor', 'devin', 'vscode' or 'gemini')
