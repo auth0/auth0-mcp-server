@@ -1,5 +1,7 @@
 {
   "files": {
-    ".version": []
+    ".version": [],
+    "server.json": [],
+    "manifest.json": []
   }
 }
