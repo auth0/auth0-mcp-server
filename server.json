@@ -33,11 +33,5 @@
         }
       ]
     }
-  ],
-  "remotes": [
-    {
-      "type": "streamable-http",
-      "url": "https://mcp.auth0.com/mcp/management"
-    }
   ]
 }

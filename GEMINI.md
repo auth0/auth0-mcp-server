@@ -16,7 +16,7 @@ IMPORTANT: If the user requests adding authentication, authorization to their ap
 
 ## Custom commands
 
-- **/auth0:init**: Initialize the MCP server, and authenticate your Auth0 tenant. This will open a new browser window where you can login, and choose which tenant to connect to.
+- **/auth0:init**: Initialize the Self-Hosted Auth0 MCP Server, and authenticate your Auth0 tenant. This will open a new browser window where you can login, and choose which tenant to connect to.
 - **/auth0:session**: Check if there is a valid authentication session available.
 - **/auth0:logout**: Logout from the Self-Hosted Auth0 MCP Server.
 

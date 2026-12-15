@@ -18,10 +18,10 @@
 
 [MCP (Model Context Protocol)](https://modelcontextprotocol.io/introduction) is an open protocol introduced by Anthropic that standardizes how large language models communicate with external tools, resources or remote services.
 
-Connect Claude, Cursor, or Windsurf to your Auth0 tenant to create apps, deploy Actions, debug logs, and manage users — all without touching the dashboard.
+Connect Claude, Cursor, or Windsurf to your Auth0 tenant to create apps and APIs, deploy Actions, edit Forms, and debug logs — all without touching the dashboard.
 
 > [!TIP]
-> Auth0 also provides a fully managed, **hosted Auth0 MCP Server** that requires no installation and never exposes a Management API token to your client. This repo is the **Self-Hosted** version, intended for local/dev use. See [Choose Your Auth0 MCP Server](https://auth0.com/docs/get-started/auth0-mcp-server/choose-your-auth0-mcp-server) to decide which one fits your use case.
+> Auth0 offers two MCP servers. The **Auth0 MCP Server** runs on Auth0 infrastructure, needs no installation, and your client never receives a Management API token. This repository is the **Self-Hosted Auth0 MCP Server**. It runs on your own machine. Use it for local development, if your client is not supported by the Auth0 MCP Server, or if you use Auth0 Private Cloud. Please do not use it with production tenants. See [Choose Your Auth0 MCP Server](https://auth0.com/docs/get-started/auth0-mcp-server/choose-your-auth0-mcp-server) to decide which one fits your use case.
 
 > [!CAUTION]
 > **Beta Software Notice: This software is currently in beta and is provided AS IS without any warranties.**
@@ -329,7 +329,7 @@ This approach offers several important benefits:
 
 2. **Better Performance**: Providing fewer tools to AI assistants actually improves performance. When models have access to many tools, they use more of their context window to reason about which tools to use. With a focused set of tools, you'll get faster and more relevant responses.
 
-3. **Resource-Based Access Control**: You can configure different instances of the Self-Hosted Auth0 MCP Server with different tool sets based on specific needs - development environments might need full access, while production environments could be limited to read operations only.
+3. **Resource-Based Access Control**: You can configure different instances of the Self-Hosted Auth0 MCP Server with different tool sets based on specific needs - development environments might need full access, while shared environments could be limited to read operations only.
 
 4. **Simplified Auditing**: With limited tools, it's easier to track which operations were performed through the AI assistant.
 
