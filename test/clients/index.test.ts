@@ -28,6 +28,15 @@ vi.mock('../../src/clients/windsurf.js', () => ({
   }),
 }));
 
+vi.mock('../../src/clients/devin.js', () => ({
+  DevinClientManager: vi.fn(function () {
+    return {
+      getConfigPath: vi.fn(),
+      configure: vi.fn(),
+    };
+  }),
+}));
+
 vi.mock('../../src/clients/vscode.js', () => ({
   VSCodeClientManager: vi.fn(function () {
     return {
@@ -60,6 +69,7 @@ describe('Client Module Index', () => {
     expect(clientsIndex.clients).toHaveProperty('claude');
     expect(clientsIndex.clients).toHaveProperty('cursor');
     expect(clientsIndex.clients).toHaveProperty('windsurf');
+    expect(clientsIndex.clients).toHaveProperty('devin');
     expect(clientsIndex.clients).toHaveProperty('vscode');
     expect(clientsIndex.clients).toHaveProperty('claude-code');
 
@@ -70,6 +80,8 @@ describe('Client Module Index', () => {
     expect(clientsIndex.clients.cursor).toHaveProperty('configure');
     expect(clientsIndex.clients.windsurf).toHaveProperty('getConfigPath');
     expect(clientsIndex.clients.windsurf).toHaveProperty('configure');
+    expect(clientsIndex.clients.devin).toHaveProperty('getConfigPath');
+    expect(clientsIndex.clients.devin).toHaveProperty('configure');
     expect(clientsIndex.clients.vscode).toHaveProperty('getConfigPath');
     expect(clientsIndex.clients.vscode).toHaveProperty('configure');
     expect(clientsIndex.clients['claude-code']).toHaveProperty('getConfigPath');
