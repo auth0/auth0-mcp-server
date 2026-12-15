@@ -51,6 +51,9 @@ describe('Client Implementations', () => {
       get: () => mockPlatform,
     });
 
+    // Arrange: Ensure XDG_CONFIG_HOME from the real environment cannot leak into tests
+    delete process.env.XDG_CONFIG_HOME;
+
     // Arrange: Mock homedir
     vi.mocked(os.homedir).mockReturnValue('/home/user');
 
@@ -62,6 +65,7 @@ describe('Client Implementations', () => {
     // Restore original platform and environment
     Object.defineProperty(process, 'platform', { value: originalPlatform });
     process.env = { ...originalEnv };
+    mockPlatform = 'darwin';
   });
 
   describe('Client Managers', () => {
@@ -75,6 +79,9 @@ describe('Client Implementations', () => {
 
       expect(clients.windsurf).toHaveProperty('getConfigPath');
       expect(clients.windsurf).toHaveProperty('configure');
+
+      expect(clients.devin).toHaveProperty('getConfigPath');
+      expect(clients.devin).toHaveProperty('configure');
 
       expect(clients.vscode).toHaveProperty('getConfigPath');
       expect(clients.vscode).toHaveProperty('configure');
@@ -93,6 +100,9 @@ describe('Client Implementations', () => {
 
       expect(clients.windsurf).toHaveProperty('clientType', 'windsurf');
       expect(clients.windsurf).toHaveProperty('displayName', 'Windsurf');
+
+      expect(clients.devin).toHaveProperty('clientType', 'devin');
+      expect(clients.devin).toHaveProperty('displayName', 'Devin');
 
       expect(clients.vscode).toHaveProperty('clientType', 'vscode');
       expect(clients.vscode).toHaveProperty('displayName', 'VS Code');
@@ -140,6 +150,73 @@ describe('Client Implementations', () => {
         })
       );
       expect(ensureDir).toHaveBeenCalled();
+    });
+
+    it.each([
+      ['darwin', '/home/user/.config/devin'],
+      ['linux', '/home/user/.config/devin'],
+      ['win32', 'C:/Users/user/AppData/Roaming/devin'],
+    ])('should resolve correct config path for Devin on %s', (platform, expectedDir) => {
+      // Arrange
+      mockPlatform = platform;
+      process.env.APPDATA = 'C:/Users/user/AppData/Roaming';
+
+      // Act
+      const configPath = clients.devin.getConfigPath();
+
+      // Assert
+      expect(ensureDir).toHaveBeenCalledWith(expectedDir);
+      expect(configPath).toBe(`${expectedDir}/mcp_config.json`);
+    });
+
+    describe('Devin XDG_CONFIG_HOME handling', () => {
+      beforeEach(() => {
+        // path is automocked, so provide a POSIX-style isAbsolute
+        vi.mocked(path.isAbsolute).mockImplementation((p) => p.startsWith('/'));
+      });
+
+      it.each(['linux', 'darwin'])('should use an absolute XDG_CONFIG_HOME on %s', (platform) => {
+        // Arrange
+        mockPlatform = platform;
+        process.env.XDG_CONFIG_HOME = '/custom/xdg';
+
+        // Act
+        const configPath = clients.devin.getConfigPath();
+
+        // Assert
+        expect(ensureDir).toHaveBeenCalledWith('/custom/xdg/devin');
+        expect(configPath).toBe('/custom/xdg/devin/mcp_config.json');
+      });
+
+      it.each(['linux', 'darwin'])(
+        'should fall back to ~/.config when XDG_CONFIG_HOME is relative on %s',
+        (platform) => {
+          // Arrange
+          mockPlatform = platform;
+          process.env.XDG_CONFIG_HOME = 'relative/xdg';
+
+          // Act
+          const configPath = clients.devin.getConfigPath();
+
+          // Assert
+          expect(ensureDir).toHaveBeenCalledWith('/home/user/.config/devin');
+          expect(configPath).toBe('/home/user/.config/devin/mcp_config.json');
+        }
+      );
+
+      it('should ignore XDG_CONFIG_HOME on win32', () => {
+        // Arrange
+        mockPlatform = 'win32';
+        process.env.APPDATA = 'C:/Users/user/AppData/Roaming';
+        process.env.XDG_CONFIG_HOME = '/custom/xdg';
+
+        // Act
+        const configPath = clients.devin.getConfigPath();
+
+        // Assert
+        expect(ensureDir).toHaveBeenCalledWith('C:/Users/user/AppData/Roaming/devin');
+        expect(configPath).toBe('C:/Users/user/AppData/Roaming/devin/mcp_config.json');
+      });
     });
 
     it('should resolve correct config path for VS Code on macOS', () => {
