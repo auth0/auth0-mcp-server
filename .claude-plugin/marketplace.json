@@ -1,0 +1,15 @@
+{
+  "name": "auth0",
+  "owner": {
+    "name": "Auth0",
+    "url": "https://auth0.com"
+  },
+  "description": "Auth0 plugins for Claude Code",
+  "plugins": [
+    {
+      "name": "auth0-mcp-server",
+      "source": "./plugins/auth0-mcp-server",
+      "description": "Set up and debug your Auth0 tenant (apps, APIs, actions, logs, forms) without leaving Claude Code."
+    }
+  ]
+}

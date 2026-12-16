@@ -77,6 +77,20 @@ You can also explicitly select read-only tools:
 npx @auth0/auth0-mcp-server init --tools 'auth0_list_*,auth0_get_*'
 ```
 
+**Claude Code plugin**
+
+Install the plugin from this repository's marketplace:
+
+```text
+/plugin marketplace add auth0/auth0-mcp-server
+/plugin install auth0-mcp-server@auth0
+```
+
+Then run `/auth0-mcp-server:init` to log in, and reconnect the `auth0` server with `/mcp`. Until you log in, `/mcp` shows the server as failed. The plugin also adds `/auth0-mcp-server:session` and `/auth0-mcp-server:logout`. See the [plugin README](plugins/auth0-mcp-server/README.md) for details.
+
+> [!NOTE]
+> Use either the plugin or `init --client claude-code` below, not both, or the tools are registered twice. To switch to the plugin, remove the existing server with `claude mcp remove auth0`.
+
 **Claude Code**
 
 Initialize the Self-Hosted Auth0 MCP Server for Claude Code

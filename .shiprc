@@ -2,6 +2,10 @@
   "files": {
     ".version": [],
     "server.json": [],
-    "manifest.json": []
+    "manifest.json": [],
+    "plugins/auth0-mcp-server/.claude-plugin/plugin.json": [],
+    "plugins/auth0-mcp-server/skills/init/SKILL.md": [],
+    "plugins/auth0-mcp-server/skills/session/SKILL.md": [],
+    "plugins/auth0-mcp-server/skills/logout/SKILL.md": []
   }
 }

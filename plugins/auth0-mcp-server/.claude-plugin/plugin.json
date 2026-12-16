@@ -1,0 +1,22 @@
+{
+  "name": "auth0-mcp-server",
+  "version": "0.1.0-beta.19",
+  "description": "Set up and debug your Auth0 tenant (apps, APIs, actions, logs, forms) without leaving Claude Code.",
+  "author": {
+    "name": "Auth0",
+    "url": "https://auth0.com"
+  },
+  "homepage": "https://github.com/auth0/auth0-mcp-server#readme",
+  "repository": "https://github.com/auth0/auth0-mcp-server",
+  "license": "MIT",
+  "keywords": ["auth0", "mcp", "identity", "authentication"],
+  "network": {
+    "hosts": ["auth0.com", "*.auth0.com", "registry.npmjs.org", "heapanalytics.com"]
+  },
+  "mcpServers": {
+    "auth0": {
+      "command": "npx",
+      "args": ["-y", "@auth0/auth0-mcp-server@0.1.0-beta.19", "run"]
+    }
+  }
+}
