@@ -12,7 +12,7 @@
 
 <div align="center">
 
-📚 [Documentation](https://auth0.com/docs/get-started/mcp) • 🚀 [Getting Started](#-getting-started) • 💻 [Supported Tools](#%EF%B8%8F-supported-tools) • 💬 [Feedback](#-feedback-and-contributing)
+📚 [Documentation](https://auth0.com/docs/get-started/auth0-mcp-server/configure-self-hosted-mcp-server) • 🚀 [Getting Started](#-getting-started) • 💻 [Supported Tools](#%EF%B8%8F-supported-tools) • 💬 [Feedback](#-feedback-and-contributing)
 
 </div>
 
