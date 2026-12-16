@@ -113,6 +113,11 @@ program
   )
   .option('--read-only', 'Only expose read-only tools (list and get operations)', false)
   .option(
+    '--auth-only',
+    'Only authenticate; do not write any client configuration (e.g. when installed as a Claude Code plugin)',
+    false
+  )
+  .option(
     '--interaction',
     'Prompt the user for any interaction, and open the browser to authenticate automatically',
     true

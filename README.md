@@ -163,7 +163,7 @@ gemini extensions install https://github.com/auth0/auth0-mcp-server
 Authenticate once with Auth0:
 
 ```bash
-npx @auth0/auth0-mcp-server init
+npx @auth0/auth0-mcp-server init --auth-only
 ```
 
 Then add the Self-Hosted Auth0 MCP Server to Codex:
@@ -444,6 +444,9 @@ This will start the device authorization flow, allowing you to log in to your Au
 
 > [!TIP]
 > Using the `--no-interaction` flag skips the user interaction (press return) to open the browser during setup. This can be useful if the Self-Hosted Auth0 MCP Server is initiated in certain environments like an AI Agent.
+
+> [!TIP]
+> Using the `--auth-only` flag authenticates without writing any MCP client configuration. Use it when the server is already configured, for example by the Claude Code plugin or a manually edited config file. `--client`, `--tools` and `--read-only` have no effect with `--auth-only`.
 
 ### Session Management
 

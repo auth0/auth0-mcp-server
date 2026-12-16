@@ -3,7 +3,7 @@ import type { ClientType } from '../clients/types.js';
 import { log, logError } from '../utils/logger.js';
 import { requestAuthorization } from '../auth/device-auth-flow.js';
 import { requestClientCredentialsAuthorization } from '../auth/client-credentials-flow.js';
-import { promptForScopeSelection } from '../utils/terminal.js';
+import { cliOutput, promptForScopeSelection } from '../utils/terminal.js';
 import { getAllScopes } from '../utils/scopes.js';
 import { Glob } from '../utils/glob.js';
 import chalk from 'chalk';
@@ -22,6 +22,7 @@ export interface InitOptions {
   auth0ClientId?: string;
   auth0ClientSecret?: string;
   interaction?: boolean;
+  authOnly?: boolean;
 }
 
 /**
@@ -107,13 +108,15 @@ async function configureClient(clientType: ClientType, options: InitOptions): Pr
  * This function orchestrates the complete initialization process by:
  * 1. Resolving and validating requested scopes
  * 2. Obtaining authorization through the device flow
- * 3. Configuring the selected client (Claude, Claude Code, Windsurf, Cursor, Devin, VS Code or Gemini CLI)
+ * 3. Configuring the selected client (Claude, Claude Code, Windsurf, Cursor, Devin, VS Code or Gemini CLI),
+ *    unless authOnly is set
  *
  * @param {InitOptions} options - Configuration options including:
  *   - client: The target client type to configure ('claude', 'claude-code', 'windsurf', 'cursor', 'devin', 'vscode' or 'gemini')
  *   - scopes: Optional scope patterns for authorization (will prompt if omitted)
  *   - tools: Tool patterns to enable (e.g., ['auth0_list_*'])
  *   - (no-)interaction: Should the CLI prompt the user to press return to open the browser
+ *   - authOnly: Authenticate without writing any client configuration
  *
  * @returns {Promise<void>} A promise that resolves when initialization is complete
  *
@@ -138,7 +141,7 @@ const init = async (options: InitOptions): Promise<void> => {
     log('Running in read-only mode - only read operations will be available');
   }
 
-  trackEvent.trackInit(options.client);
+  trackEvent.trackInit(options.authOnly ? 'auth-only' : options.client);
 
   // Check if client credentials parameters are provided for Private Cloud authentication
   const { auth0Domain, auth0ClientId, auth0ClientSecret } = options;
@@ -159,11 +162,39 @@ const init = async (options: InitOptions): Promise<void> => {
     // Handle scope resolution
     const selectedScopes = await resolveScopes(options.scopes);
 
-    await requestAuthorization(selectedScopes, options.interaction);
+    const authorized = await requestAuthorization(selectedScopes, options.interaction);
+
+    // Without a client to configure, a failed login must not look like success: the
+    // keychain may still hold an older session that `session` would report as valid.
+    if (options.authOnly && !authorized) {
+      cliOutput(
+        `\n${chalk.red('✗')} Authentication did not complete. No new credentials were stored.\n`
+      );
+      process.exit(1);
+      return;
+    }
+  }
+
+  if (options.authOnly) {
+    // The MCP server entry is managed elsewhere (e.g. a Claude Code plugin), so writing
+    // a client config here would register a duplicate server.
+    if (options.readOnly || !isDefaultToolSelection(options.tools)) {
+      cliOutput(
+        `${chalk.yellow('!')} --read-only and --tools only apply to the client configuration and are ignored with --auth-only.\n`
+      );
+    }
+    cliOutput(
+      `\nSkipped client configuration (--auth-only). Run ${chalk.cyan('npx @auth0/auth0-mcp-server session')} to confirm the session, then reconnect the Auth0 MCP server in your client.\n`
+    );
+    return;
   }
 
   // Configure the requested client
   await configureClient(options.client, options);
 };
+
+function isDefaultToolSelection(tools: string[]): boolean {
+  return tools.length === 0 || (tools.length === 1 && tools[0] === '*');
+}
 
 export default init;

@@ -4,6 +4,7 @@ import type { ClientType } from '../../src/clients/types';
 import { requestAuthorization } from '../../src/auth/device-auth-flow';
 import { requestClientCredentialsAuthorization } from '../../src/auth/client-credentials-flow';
 import { clients } from '../../src/clients/index';
+import trackEvent from '../../src/utils/analytics';
 
 // Mock dependencies
 vi.mock('../../src/auth/device-auth-flow', () => ({
@@ -21,6 +22,7 @@ vi.mock('../../src/utils/logger', () => ({
 
 vi.mock('../../src/utils/terminal', () => ({
   promptForScopeSelection: vi.fn().mockResolvedValue(['read:users', 'read:clients']),
+  cliOutput: vi.fn(),
 }));
 
 vi.mock('../../src/utils/analytics', () => ({
@@ -154,5 +156,29 @@ describe('init command with client credentials', () => {
       tools: options.tools,
       readOnly: options.readOnly,
     });
+  });
+
+  it('should authenticate but skip client configuration with authOnly', async () => {
+    const options = {
+      client: 'claude' as ClientType,
+      tools: ['*'],
+      auth0Domain: 'private-instance.auth0.com',
+      auth0ClientId: 'test-client-id',
+      auth0ClientSecret: 'test-client-secret',
+      authOnly: true,
+    };
+
+    await init(options);
+
+    expect(requestClientCredentialsAuthorization).toHaveBeenCalledWith({
+      auth0Domain: options.auth0Domain,
+      auth0ClientId: options.auth0ClientId,
+      auth0ClientSecret: options.auth0ClientSecret,
+    });
+    const clientsMock = vi.mocked(clients);
+    for (const manager of Object.values(clientsMock)) {
+      expect(manager.configure).not.toHaveBeenCalled();
+    }
+    expect(vi.mocked(trackEvent.trackInit)).toHaveBeenCalledWith('auth-only');
   });
 });

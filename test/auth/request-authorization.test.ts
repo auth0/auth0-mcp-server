@@ -22,7 +22,7 @@ vi.mock('../../src/utils/logger', () => ({
 
 // Import the module after mocking
 import { requestAuthorization } from '../../src/auth/device-auth-flow';
-import { promptForBrowserPermission } from '../../src/utils/terminal';
+import { getTenantFromToken, promptForBrowserPermission } from '../../src/utils/terminal';
 
 describe('requestAuthorization interaction option', () => {
   let originalFetch: typeof global.fetch;
@@ -93,5 +93,58 @@ describe('requestAuthorization interaction option', () => {
     await requestAuthorization(['read:users']);
 
     expect(promptForBrowserPermission).toHaveBeenCalledTimes(1);
+  });
+
+  describe('result', () => {
+    it('should resolve true only after the tokens are stored in the keychain', async () => {
+      setupSuccessfulAuthFlow();
+
+      const result = await requestAuthorization(['read:users'], false);
+
+      expect(result).toBe(true);
+      expect(vi.mocked(keytar.setPassword)).toHaveBeenCalledWith(
+        expect.any(String),
+        'AUTH0_TOKEN',
+        mockTokenResponse.access_token
+      );
+    });
+
+    it('should resolve false when authorization is denied', async () => {
+      mockFetch.mockResolvedValueOnce({
+        json: vi.fn().mockResolvedValue(mockDeviceCodeResponse),
+      });
+      mockFetch.mockResolvedValueOnce({
+        json: vi.fn().mockResolvedValue({ error: 'access_denied' }),
+      });
+
+      const result = await requestAuthorization(['read:users'], false);
+
+      expect(result).toBe(false);
+      expect(vi.mocked(keytar.setPassword)).not.toHaveBeenCalled();
+    });
+
+    it('should resolve false when the keychain cannot store the token', async () => {
+      setupSuccessfulAuthFlow();
+      vi.mocked(keytar.setPassword).mockRejectedValue(new Error('keychain locked'));
+
+      const result = await requestAuthorization(['read:users'], false);
+
+      expect(result).toBe(false);
+    });
+
+    it('should exit with an error when the token cannot be decoded', async () => {
+      const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
+      setupSuccessfulAuthFlow();
+      vi.mocked(getTenantFromToken).mockImplementationOnce(() => {
+        throw new Error('invalid token');
+      });
+
+      const result = await requestAuthorization(['read:users'], false);
+
+      expect(exitSpy).toHaveBeenCalledWith(1);
+      expect(result).toBe(false);
+      expect(vi.mocked(keytar.setPassword)).not.toHaveBeenCalled();
+      exitSpy.mockRestore();
+    });
   });
 });
