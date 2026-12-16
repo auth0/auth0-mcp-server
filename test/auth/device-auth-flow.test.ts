@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import keytar from '@github/keytar';
+import { keyringMock } from '../mocks/keyring';
 import * as deviceAuthFlow from '../../src/auth/device-auth-flow';
 import { KEYCHAIN_SERVICE_NAME, KeychainItem } from '../../src/utils/constants';
 
 // Mock dependencies
-vi.mock('@github/keytar');
+vi.mock('@napi-rs/keyring', async () =>
+  (await import('../mocks/keyring')).createKeyringModuleMock()
+);
 vi.mock('open');
 vi.mock('../../src/utils/terminal', () => ({
   startSpinner: vi.fn(),
@@ -47,12 +49,12 @@ describe('Device Auth Flow', () => {
 
   describe('isTokenExpired', () => {
     it('should return true if no expiration time is found', async () => {
-      vi.mocked(keytar.getPassword).mockResolvedValue(null);
+      vi.mocked(keyringMock.getPassword).mockResolvedValue(null);
 
       const result = await deviceAuthFlow.isTokenExpired();
 
       expect(result).toBe(true);
-      expect(keytar.getPassword).toHaveBeenCalledWith(
+      expect(keyringMock.getPassword).toHaveBeenCalledWith(
         KEYCHAIN_SERVICE_NAME,
         KeychainItem.TOKEN_EXPIRES_AT
       );
@@ -61,7 +63,7 @@ describe('Device Auth Flow', () => {
     it('should return true if token is expired', async () => {
       // Set expiration time to 5 minutes ago
       const expiresAt = Date.now() - 5 * 60 * 1000;
-      vi.mocked(keytar.getPassword).mockResolvedValue(expiresAt.toString());
+      vi.mocked(keyringMock.getPassword).mockResolvedValue(expiresAt.toString());
 
       const result = await deviceAuthFlow.isTokenExpired();
 
@@ -71,7 +73,7 @@ describe('Device Auth Flow', () => {
     it('should return true if token expires within buffer time', async () => {
       // Set expiration time to 2 minutes in the future (default buffer is 5 minutes)
       const expiresAt = Date.now() + 2 * 60 * 1000;
-      vi.mocked(keytar.getPassword).mockResolvedValue(expiresAt.toString());
+      vi.mocked(keyringMock.getPassword).mockResolvedValue(expiresAt.toString());
 
       const result = await deviceAuthFlow.isTokenExpired();
 
@@ -81,7 +83,7 @@ describe('Device Auth Flow', () => {
     it('should return false if token is not expired and not within buffer time', async () => {
       // Set expiration time to 10 minutes in the future (default buffer is 5 minutes)
       const expiresAt = Date.now() + 10 * 60 * 1000;
-      vi.mocked(keytar.getPassword).mockResolvedValue(expiresAt.toString());
+      vi.mocked(keyringMock.getPassword).mockResolvedValue(expiresAt.toString());
 
       const result = await deviceAuthFlow.isTokenExpired();
 
@@ -91,7 +93,7 @@ describe('Device Auth Flow', () => {
     it('should handle custom buffer time', async () => {
       // Set expiration time to 2 minutes in the future
       const expiresAt = Date.now() + 2 * 60 * 1000;
-      vi.mocked(keytar.getPassword).mockResolvedValue(expiresAt.toString());
+      vi.mocked(keyringMock.getPassword).mockResolvedValue(expiresAt.toString());
 
       // With 1 minute buffer, token should not be considered expired
       const result = await deviceAuthFlow.isTokenExpired(60);
@@ -100,7 +102,7 @@ describe('Device Auth Flow', () => {
     });
 
     it('should return true on error', async () => {
-      vi.mocked(keytar.getPassword).mockRejectedValue(new Error('Keytar error'));
+      vi.mocked(keyringMock.getPassword).mockRejectedValue(new Error('Keyring error'));
 
       const result = await deviceAuthFlow.isTokenExpired();
 
@@ -110,12 +112,12 @@ describe('Device Auth Flow', () => {
 
   describe('refreshAccessToken', () => {
     it('should return null if no refresh token is found', async () => {
-      vi.mocked(keytar.getPassword).mockResolvedValue(null);
+      vi.mocked(keyringMock.getPassword).mockResolvedValue(null);
 
       const result = await deviceAuthFlow.refreshAccessToken();
 
       expect(result).toBeNull();
-      expect(keytar.getPassword).toHaveBeenCalledWith(
+      expect(keyringMock.getPassword).toHaveBeenCalledWith(
         KEYCHAIN_SERVICE_NAME,
         KeychainItem.REFRESH_TOKEN
       );
@@ -123,7 +125,7 @@ describe('Device Auth Flow', () => {
 
     it('should refresh token successfully', async () => {
       // Mock refresh token
-      vi.mocked(keytar.getPassword).mockResolvedValue('mock-refresh-token');
+      vi.mocked(keyringMock.getPassword).mockResolvedValue('mock-refresh-token');
 
       // Mock fetch response
       mockFetch.mockResolvedValue(
@@ -137,27 +139,27 @@ describe('Device Auth Flow', () => {
       const result = await deviceAuthFlow.refreshAccessToken();
 
       expect(result).toBe('new-access-token');
-      expect(keytar.setPassword).toHaveBeenCalledWith(
+      expect(keyringMock.setPassword).toHaveBeenCalledWith(
         KEYCHAIN_SERVICE_NAME,
         KeychainItem.TOKEN,
         'new-access-token'
       );
-      expect(keytar.setPassword).toHaveBeenCalledWith(
+      expect(keyringMock.setPassword).toHaveBeenCalledWith(
         KEYCHAIN_SERVICE_NAME,
         KeychainItem.REFRESH_TOKEN,
         'new-refresh-token'
       );
-      expect(keytar.setPassword).toHaveBeenCalledWith(
+      expect(keyringMock.setPassword).toHaveBeenCalledWith(
         KEYCHAIN_SERVICE_NAME,
         KeychainItem.TOKEN_EXPIRES_AT,
         expect.any(String)
       );
-      expect(keytar.setPassword).toHaveBeenCalledTimes(4); // Token, domain, refresh token, expires_at
+      expect(keyringMock.setPassword).toHaveBeenCalledTimes(4); // Token, domain, refresh token, expires_at
     });
 
     it('should handle error response from token endpoint', async () => {
       // Mock refresh token
-      vi.mocked(keytar.getPassword).mockResolvedValue('mock-refresh-token');
+      vi.mocked(keyringMock.getPassword).mockResolvedValue('mock-refresh-token');
 
       // Mock fetch response with error
       mockFetch.mockResolvedValue(
@@ -169,12 +171,12 @@ describe('Device Auth Flow', () => {
       const result = await deviceAuthFlow.refreshAccessToken();
 
       expect(result).toBeNull();
-      expect(keytar.setPassword).not.toHaveBeenCalled();
+      expect(keyringMock.setPassword).not.toHaveBeenCalled();
     });
 
     it('should handle fetch error', async () => {
       // Mock refresh token
-      vi.mocked(keytar.getPassword).mockResolvedValue('mock-refresh-token');
+      vi.mocked(keyringMock.getPassword).mockResolvedValue('mock-refresh-token');
 
       // Mock fetch error
       mockFetch.mockRejectedValue(new Error('Network error'));
@@ -182,7 +184,7 @@ describe('Device Auth Flow', () => {
       const result = await deviceAuthFlow.refreshAccessToken();
 
       expect(result).toBeNull();
-      expect(keytar.setPassword).not.toHaveBeenCalled();
+      expect(keyringMock.setPassword).not.toHaveBeenCalled();
     });
   });
 
@@ -209,19 +211,19 @@ describe('Device Auth Flow', () => {
     });
 
     it('should return true if refresh token is not present', async () => {
-      vi.mocked(keytar.getPassword).mockResolvedValue(null);
+      vi.mocked(keyringMock.getPassword).mockResolvedValue(null);
 
       const result = await deviceAuthFlow.revokeRefreshToken();
 
       expect(result).toBe(true);
-      expect(keytar.getPassword).toHaveBeenCalledWith(
+      expect(keyringMock.getPassword).toHaveBeenCalledWith(
         KEYCHAIN_SERVICE_NAME,
         KeychainItem.REFRESH_TOKEN
       );
     });
 
     it('should return false if return 400', async () => {
-      vi.mocked(keytar.getPassword).mockResolvedValue('mock-rt');
+      vi.mocked(keyringMock.getPassword).mockResolvedValue('mock-rt');
 
       // Mock fetch response with error
       mockFetch.mockResolvedValue(
@@ -233,14 +235,14 @@ describe('Device Auth Flow', () => {
       const result = await deviceAuthFlow.revokeRefreshToken();
 
       expect(result).toBe(false);
-      expect(keytar.getPassword).toHaveBeenCalledWith(
+      expect(keyringMock.getPassword).toHaveBeenCalledWith(
         KEYCHAIN_SERVICE_NAME,
         KeychainItem.REFRESH_TOKEN
       );
     });
 
     it('should return false if return 401', async () => {
-      vi.mocked(keytar.getPassword).mockResolvedValue('mock-rt');
+      vi.mocked(keyringMock.getPassword).mockResolvedValue('mock-rt');
 
       // Mock fetch response with error
       mockFetch.mockResolvedValue(
@@ -252,14 +254,14 @@ describe('Device Auth Flow', () => {
       const result = await deviceAuthFlow.revokeRefreshToken();
 
       expect(result).toBe(false);
-      expect(keytar.getPassword).toHaveBeenCalledWith(
+      expect(keyringMock.getPassword).toHaveBeenCalledWith(
         KEYCHAIN_SERVICE_NAME,
         KeychainItem.REFRESH_TOKEN
       );
     });
 
     it('should return true if status is 200', async () => {
-      vi.mocked(keytar.getPassword).mockResolvedValue('mock-rt');
+      vi.mocked(keyringMock.getPassword).mockResolvedValue('mock-rt');
 
       // Mock fetch response with error
       mockFetch.mockResolvedValue(mockFetchResponse(200, {}));
@@ -267,7 +269,7 @@ describe('Device Auth Flow', () => {
       const result = await deviceAuthFlow.revokeRefreshToken();
 
       expect(result).toBe(true);
-      expect(keytar.getPassword).toHaveBeenCalledWith(
+      expect(keyringMock.getPassword).toHaveBeenCalledWith(
         KEYCHAIN_SERVICE_NAME,
         KeychainItem.REFRESH_TOKEN
       );
