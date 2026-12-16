@@ -1,4 +1,4 @@
-import keytar from '@github/keytar';
+import type { AsyncEntry } from '@napi-rs/keyring';
 import { log } from './logger.js';
 
 /**
@@ -129,7 +129,8 @@ class KeychainService {
     const results = await Promise.all(
       ALL_KEYCHAIN_ITEMS.map(async (item) => {
         try {
-          const result = await keytar.deletePassword(this.serviceName, item);
+          const entry = await this.entry(item);
+          const result = await entry.deletePassword();
           log(`Deleted ${item} from keychain: ${result ? 'Success' : 'Not found'}`);
           return { item, success: result };
         } catch (error) {
@@ -156,7 +157,8 @@ class KeychainService {
    */
   async delete(key: string): Promise<boolean> {
     try {
-      const result = await keytar.deletePassword(this.serviceName, key);
+      const entry = await this.entry(key);
+      const result = await entry.deletePassword();
       log(`Deleted ${key} from keychain: ${result ? 'Success' : 'Not found'}`);
       return result;
     } catch (error) {
@@ -174,7 +176,8 @@ class KeychainService {
    */
   private async set(key: string, value: string): Promise<boolean> {
     try {
-      await keytar.setPassword(this.serviceName, key, value);
+      const entry = await this.entry(key);
+      await entry.setPassword(value);
       log(`Successfully stored ${key} in keychain`);
       return true;
     } catch (error) {
@@ -191,12 +194,49 @@ class KeychainService {
    */
   private async get(key: string): Promise<string | null> {
     try {
-      return await keytar.getPassword(this.serviceName, key);
+      const entry = await this.entry(key);
+      return await entry.getPassword();
     } catch (error) {
       log(`Error retrieving ${key} from keychain:`, error);
       return null;
     }
   }
+
+  /**
+   * Builds the OS credential store entry for a key.
+   *
+   * On Linux the entry is pinned to the Secret Service (gnome-keyring, KWallet),
+   * matching the previous libsecret-only behaviour. The library's default would
+   * otherwise fall back to the kernel keyring, which is in-memory only, so a
+   * token saved by `init` could silently vanish before `run` reads it.
+   * The option is ignored on macOS and Windows.
+   *
+   * Rejects if the native binding cannot load or the store is unavailable
+   * (e.g. no Secret Service); every caller awaits this inside its own try/catch.
+   * @param key - The account name of the entry
+   * @private
+   */
+  private async entry(key: string): Promise<AsyncEntry> {
+    const { AsyncEntry } = await loadKeyring();
+    return new AsyncEntry(this.serviceName, key, { linux: { store: 'secret-service' } });
+  }
+}
+
+let keyringModule: Promise<typeof import('@napi-rs/keyring')> | undefined;
+
+/**
+ * Loads the native keyring binding on first use rather than at import time.
+ *
+ * The binding ships as one package per platform, and only the installing
+ * platform's package is present. Loading it lazily means a missing binary
+ * (e.g. an MCPB bundle built on another OS, or an unsupported platform) only
+ * fails keychain operations, which callers already handle, instead of
+ * crashing the server at startup. That matters for the environment-variable
+ * auth path (`AUTH0_TOKEN`/`AUTH0_DOMAIN`), which never touches the keychain.
+ */
+function loadKeyring(): Promise<typeof import('@napi-rs/keyring')> {
+  keyringModule ??= import('@napi-rs/keyring');
+  return keyringModule;
 }
 
 export const keychain = new KeychainService(KEYCHAIN_SERVICE_NAME);

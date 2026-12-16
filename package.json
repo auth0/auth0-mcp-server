@@ -26,7 +26,7 @@
     "prebuild": "npm run format && npm run lint",
     "build": "rm -rf dist && tsc",
     "postbuild": "shx chmod +x dist/*.js",
-    "build:mcpb": "npm run build && npm prune --omit=dev && npx @anthropic-ai/mcpb pack . auth0-mcp-server.mcpb",
+    "build:mcpb": "npm run build && npm prune --omit=dev && node utils/bundle-keyring-binaries.js && npx @anthropic-ai/mcpb pack . auth0-mcp-server.mcpb",
     "postbuild:mcpb": "npm install",
     "publish:smithery": "node utils/publish-smithery.js",
     "dev": "tsx src/index.ts run",
@@ -57,8 +57,8 @@
   "author": "auth0",
   "license": "MIT",
   "dependencies": {
-    "@github/keytar": "^7.10.6",
     "@modelcontextprotocol/sdk": "^1.29.0",
+    "@napi-rs/keyring": "2.1.2",
     "auth0": "^4.37.0",
     "chalk": "^5.6.2",
     "commander": "^14.0.3",

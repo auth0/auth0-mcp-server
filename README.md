@@ -212,7 +212,7 @@ You can add `--tools '<pattern>'` to the args array to control which tools are a
 Your browser will automatically open to initiate the OAuth 2.0 device authorization flow. Log into your Auth0 account and grant the requested permissions.
 
 > [!NOTE]
-> Credentials are securely stored in your system's keychain. You can optionally verify storage through your keychain management tool. Check out [Authentication](#-authentication) for more info.
+> Credentials are securely stored in your system's keychain: macOS Keychain, Windows Credential Manager, or a Secret Service provider such as GNOME Keyring or KWallet on Linux. You can optionally verify storage through your keychain management tool. Check out [Authentication](#-authentication) for more info.
 
 ### Verify your integration
 
