@@ -1,4 +1,4 @@
-import { keychain } from '../utils/keychain.js';
+import { keychain, KeychainItem } from '../utils/keychain.js';
 import { log } from '../utils/logger.js';
 
 /**
@@ -16,8 +16,8 @@ export interface SessionTokens {
  * Stores a new session in the keychain, replacing the previous one.
  *
  * The access token is written first. If that write fails, nothing has changed. If a later
- * write fails, every item is cleared, so the keychain never pairs the new token with the
- * previous session's domain, expiry or refresh token.
+ * write fails, every item is cleared. A previous refresh token is removed when the new login
+ * returns none, so the new token is never paired with another session's domain or refresh token.
  *
  * @param {SessionTokens} tokens - Tokens from the login
  * @returns {Promise<boolean>} - true if every item was stored
@@ -46,6 +46,9 @@ async function storeRemainingItems(tokens: SessionTokens): Promise<boolean> {
       return false;
     }
     log('Refresh token stored in keychain');
+  } else {
+    // Best effort: delete() also reports false when there was nothing to remove.
+    await keychain.delete(KeychainItem.REFRESH_TOKEN);
   }
 
   if (tokens.expiresIn) {

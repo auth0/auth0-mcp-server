@@ -556,7 +556,7 @@ To use the Self-Hosted Auth0 MCP Server with any other MCP Client, you can add t
 4. **Invalid Auth0 Configuration Error**
    - This typically happens when your authorization token is missing or expired
    - Run `npx @auth0/auth0-mcp-server session` to check your token status
-   - If expired or missing, run `npx @auth0/auth0-mcp-server init` to authenticate
+   - If expired or missing, run `npx @auth0/auth0-mcp-server init --auth-only` to authenticate again without changing your client configuration
 
 > [!TIP]
 > Most connection issues can be resolved by restarting both the server and Claude Desktop.

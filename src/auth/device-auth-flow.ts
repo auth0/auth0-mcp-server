@@ -336,7 +336,9 @@ export async function getValidAccessToken(): Promise<string | null> {
     const expired = await isTokenExpired();
 
     if (expired) {
-      log('Token is expired. Please authenticate again using `npx @auth0/auth0-mcp-server init`');
+      log(
+        'Token is expired. Please authenticate again using `npx @auth0/auth0-mcp-server init --auth-only`'
+      );
       return null;
     }
 

@@ -14,12 +14,14 @@ vi.mock('../../src/utils/terminal', () => ({
   getTenantFromToken: vi.fn().mockReturnValue('test-tenant'),
 }));
 
-vi.mock('../../src/utils/keychain', () => ({
+vi.mock('../../src/utils/keychain', async (importOriginal) => ({
+  KeychainItem: (await importOriginal<typeof import('../../src/utils/keychain')>()).KeychainItem,
   keychain: {
     setToken: vi.fn().mockResolvedValue(true),
     setDomain: vi.fn().mockResolvedValue(true),
     setRefreshToken: vi.fn().mockResolvedValue(true),
     setTokenExpiresAt: vi.fn().mockResolvedValue(true),
+    delete: vi.fn().mockResolvedValue(false),
     clearAll: vi.fn().mockResolvedValue([]),
   },
 }));
@@ -101,6 +103,8 @@ describe('client-credentials-flow', () => {
       expect(keychain.setTokenExpiresAt).toHaveBeenCalledWith(
         expect.any(Number) // We don't need to test the exact timestamp
       );
+      // Client credentials return no refresh token, so a previous one is removed
+      expect(keychain.delete).toHaveBeenCalledWith('AUTH0_REFRESH_TOKEN');
     });
 
     it('should handle authentication errors', async () => {

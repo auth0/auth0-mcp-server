@@ -6,12 +6,14 @@ vi.mock('../../src/utils/logger', () => ({
   log: vi.fn(),
 }));
 
-vi.mock('../../src/utils/keychain', () => ({
+vi.mock('../../src/utils/keychain', async (importOriginal) => ({
+  KeychainItem: (await importOriginal<typeof import('../../src/utils/keychain')>()).KeychainItem,
   keychain: {
     setToken: vi.fn(),
     setDomain: vi.fn(),
     setRefreshToken: vi.fn(),
     setTokenExpiresAt: vi.fn(),
+    delete: vi.fn(),
     clearAll: vi.fn(),
   },
 }));
@@ -30,6 +32,7 @@ describe('storeSession', () => {
     vi.mocked(keychain.setDomain).mockResolvedValue(true);
     vi.mocked(keychain.setRefreshToken).mockResolvedValue(true);
     vi.mocked(keychain.setTokenExpiresAt).mockResolvedValue(true);
+    vi.mocked(keychain.delete).mockResolvedValue(false);
     vi.mocked(keychain.clearAll).mockResolvedValue([]);
   });
 
@@ -43,16 +46,19 @@ describe('storeSession', () => {
     expect(keychain.setRefreshToken).toHaveBeenCalledWith('new-refresh-token');
     const expiresAt = vi.mocked(keychain.setTokenExpiresAt).mock.calls[0][0];
     expect(expiresAt).toBeGreaterThanOrEqual(before + 86400 * 1000);
+    expect(keychain.delete).not.toHaveBeenCalled();
     expect(keychain.clearAll).not.toHaveBeenCalled();
   });
 
-  it('should skip the refresh token and expiry when the login returned none', async () => {
+  it('should remove a previous refresh token when the login returned none', async () => {
     await expect(
       storeSession({ accessToken: 'new-access-token', domain: 'tenant.auth0.com' })
     ).resolves.toBe(true);
 
     expect(keychain.setRefreshToken).not.toHaveBeenCalled();
+    expect(keychain.delete).toHaveBeenCalledWith('AUTH0_REFRESH_TOKEN');
     expect(keychain.setTokenExpiresAt).not.toHaveBeenCalled();
+    expect(keychain.clearAll).not.toHaveBeenCalled();
   });
 
   it('should leave the previous session untouched when the access token cannot be stored', async () => {
