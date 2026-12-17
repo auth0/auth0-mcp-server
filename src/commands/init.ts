@@ -136,55 +136,37 @@ async function configureClient(clientType: ClientType, options: InitOptions): Pr
  */
 const init = async (options: InitOptions): Promise<void> => {
   log('Initializing Auth0 MCP server...');
-  log(`Configuring server with selected tools: ${options.tools.join(', ')}`);
-  if (options.readOnly) {
-    log('Running in read-only mode - only read operations will be available');
+  if (!options.authOnly) {
+    log(`Configuring server with selected tools: ${options.tools.join(', ')}`);
+    if (options.readOnly) {
+      log('Running in read-only mode - only read operations will be available');
+    }
   }
 
   trackEvent.trackInit(options.authOnly ? 'auth-only' : options.client);
 
-  // Check if client credentials parameters are provided for Private Cloud authentication
-  const { auth0Domain, auth0ClientId, auth0ClientSecret } = options;
+  const authenticated = await authenticate(options);
 
-  if (auth0Domain && auth0ClientId && auth0ClientSecret) {
-    // Client credentials flow for Private Cloud
-    log('Using client credentials flow for authentication');
-
-    await requestClientCredentialsAuthorization({
-      auth0Domain: auth0Domain,
-      auth0ClientId: auth0ClientId,
-      auth0ClientSecret: auth0ClientSecret,
-    });
-  } else {
-    // Device authorization flow for public cloud
-    log('Using device authorization flow for authentication');
-
-    // Handle scope resolution
-    const selectedScopes = await resolveScopes(options.scopes);
-
-    const authorized = await requestAuthorization(selectedScopes, options.interaction);
-
+  if (options.authOnly) {
     // Without a client to configure, a failed login must not look like success: the
     // keychain may still hold an older session that `session` would report as valid.
-    if (options.authOnly && !authorized) {
+    if (!authenticated) {
       cliOutput(
-        `\n${chalk.red('✗')} Authentication did not complete. No new credentials were stored.\n`
+        `\n${chalk.red('✗')} No new credentials were saved. Run the same ${chalk.cyan('init --auth-only')} command again.\n`
       );
       process.exit(1);
       return;
     }
-  }
 
-  if (options.authOnly) {
-    // The MCP server entry is managed elsewhere (e.g. a Claude Code plugin), so writing
-    // a client config here would register a duplicate server.
+    // Leave client configs untouched: configureClient() replaces the whole server entry
+    // with one built from this run's flags, which would drop an earlier --tools or --read-only.
     if (options.readOnly || !isDefaultToolSelection(options.tools)) {
       cliOutput(
         `${chalk.yellow('!')} --read-only and --tools only apply to the client configuration and are ignored with --auth-only.\n`
       );
     }
     cliOutput(
-      `\nSkipped client configuration (--auth-only). Run ${chalk.cyan('npx @auth0/auth0-mcp-server session')} to confirm the session, then reconnect the Auth0 MCP server in your client.\n`
+      `\n${chalk.green('✓')} Credentials stored in the keychain. Skipped client configuration (--auth-only). Run ${chalk.cyan('npx @auth0/auth0-mcp-server session')} to confirm the session, then reconnect the Auth0 MCP server in your client.\n`
     );
     return;
   }
@@ -192,6 +174,36 @@ const init = async (options: InitOptions): Promise<void> => {
   // Configure the requested client
   await configureClient(options.client, options);
 };
+
+/**
+ * Authenticates with client credentials when all three are provided (Private Cloud),
+ * otherwise with the device authorization flow.
+ *
+ * @param {InitOptions} options - Command options
+ * @returns {Promise<boolean>} - true if a token was obtained and stored in the keychain
+ */
+async function authenticate(options: InitOptions): Promise<boolean> {
+  const { auth0Domain, auth0ClientId, auth0ClientSecret } = options;
+
+  if (auth0Domain && auth0ClientId && auth0ClientSecret) {
+    // Client credentials flow for Private Cloud
+    log('Using client credentials flow for authentication');
+
+    return requestClientCredentialsAuthorization({
+      auth0Domain: auth0Domain,
+      auth0ClientId: auth0ClientId,
+      auth0ClientSecret: auth0ClientSecret,
+    });
+  }
+
+  // Device authorization flow for public cloud
+  log('Using device authorization flow for authentication');
+
+  // Handle scope resolution
+  const selectedScopes = await resolveScopes(options.scopes);
+
+  return requestAuthorization(selectedScopes, options.interaction);
+}
 
 function isDefaultToolSelection(tools: string[]): boolean {
   return tools.length === 0 || (tools.length === 1 && tools[0] === '*');

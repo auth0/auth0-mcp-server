@@ -254,7 +254,7 @@ describe('Init Module', () => {
 
       expect(exitSpy).toHaveBeenCalledWith(1);
       expect(mockedCliOutput).toHaveBeenCalledWith(
-        expect.stringContaining('Authentication did not complete')
+        expect.stringContaining('No new credentials were saved')
       );
       expect(mockedCliOutput).not.toHaveBeenCalledWith(
         expect.stringContaining('Skipped client configuration')
@@ -284,10 +284,30 @@ describe('Init Module', () => {
           expect(configure).not.toHaveBeenCalled();
         }
         expect(mockedCliOutput).toHaveBeenCalledWith(
+          expect.stringContaining('Credentials stored in the keychain')
+        );
+        expect(mockedCliOutput).toHaveBeenCalledWith(
           expect.stringContaining('Skipped client configuration (--auth-only)')
         );
       }
     );
+
+    it('should not log a tool selection or read-only mode that will not be applied', async () => {
+      await init({
+        client: 'claude',
+        tools: ['auth0_list_*'],
+        readOnly: true,
+        scopes: ['read:clients'],
+        authOnly: true,
+      });
+
+      expect(vi.mocked(log)).not.toHaveBeenCalledWith(
+        expect.stringContaining('Configuring server with selected tools')
+      );
+      expect(vi.mocked(log)).not.toHaveBeenCalledWith(
+        expect.stringContaining('Running in read-only mode')
+      );
+    });
 
     it('should warn that --read-only and --tools are ignored', async () => {
       await init({

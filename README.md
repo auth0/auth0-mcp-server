@@ -446,7 +446,7 @@ This will start the device authorization flow, allowing you to log in to your Au
 > Using the `--no-interaction` flag skips the user interaction (press return) to open the browser during setup. This can be useful if the Self-Hosted Auth0 MCP Server is initiated in certain environments like an AI Agent.
 
 > [!TIP]
-> Using the `--auth-only` flag authenticates without writing any MCP client configuration. Use it when the server is already configured, for example by the Claude Code plugin or a manually edited config file. `--client`, `--tools` and `--read-only` have no effect with `--auth-only`.
+> Using the `--auth-only` flag authenticates without writing any MCP client configuration. Use it to log in again after your token expires, or when you configured the server by hand. Re-running `init` without it rewrites the client configuration and resets `--tools` and `--read-only` to the values passed in that run. `--client`, `--tools` and `--read-only` have no effect with `--auth-only`.
 
 ### Session Management
 

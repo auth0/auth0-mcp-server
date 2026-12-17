@@ -104,7 +104,7 @@ describe('requestAuthorization interaction option', () => {
       const result = await requestAuthorization(['read:users'], false);
 
       expect(result).toBe(true);
-      expect(vi.mocked(keytar.setPassword)).toHaveBeenCalledWith(
+      expect(vi.mocked(keyringMock.setPassword)).toHaveBeenCalledWith(
         expect.any(String),
         'AUTH0_TOKEN',
         mockTokenResponse.access_token
@@ -122,16 +122,39 @@ describe('requestAuthorization interaction option', () => {
       const result = await requestAuthorization(['read:users'], false);
 
       expect(result).toBe(false);
-      expect(vi.mocked(keytar.setPassword)).not.toHaveBeenCalled();
+      expect(vi.mocked(keyringMock.setPassword)).not.toHaveBeenCalled();
     });
 
     it('should resolve false when the keychain cannot store the token', async () => {
       setupSuccessfulAuthFlow();
-      vi.mocked(keytar.setPassword).mockRejectedValue(new Error('keychain locked'));
+      vi.mocked(keyringMock.setPassword).mockRejectedValue(new Error('keychain locked'));
 
       const result = await requestAuthorization(['read:users'], false);
 
       expect(result).toBe(false);
+      // Stops at the failed token write: no domain, refresh token or fresh expiry is stored
+      expect(vi.mocked(keyringMock.setPassword)).toHaveBeenCalledTimes(1);
+    });
+
+    it('should clear the keychain when the domain cannot be stored after the token', async () => {
+      setupSuccessfulAuthFlow();
+      vi.mocked(keyringMock.setPassword)
+        .mockResolvedValueOnce()
+        .mockRejectedValueOnce(new Error('keychain locked'));
+
+      const result = await requestAuthorization(['read:users'], false);
+
+      expect(result).toBe(false);
+      expect(vi.mocked(keyringMock.setPassword)).not.toHaveBeenCalledWith(
+        expect.any(String),
+        'AUTH0_TOKEN_EXPIRES_AT',
+        expect.any(String)
+      );
+      // The new token is not left next to the previous session's domain
+      expect(vi.mocked(keyringMock.deletePassword)).toHaveBeenCalledWith(
+        expect.any(String),
+        'AUTH0_TOKEN'
+      );
     });
 
     it('should exit with an error when the token cannot be decoded', async () => {
@@ -145,7 +168,7 @@ describe('requestAuthorization interaction option', () => {
 
       expect(exitSpy).toHaveBeenCalledWith(1);
       expect(result).toBe(false);
-      expect(vi.mocked(keytar.setPassword)).not.toHaveBeenCalled();
+      expect(vi.mocked(keyringMock.setPassword)).not.toHaveBeenCalled();
       exitSpy.mockRestore();
     });
   });

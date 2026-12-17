@@ -9,6 +9,7 @@ import {
 } from '../utils/terminal.js';
 import { log, logError } from '../utils/logger.js';
 import { keychain } from '../utils/keychain.js';
+import { storeSession } from './store-session.js';
 import { DEFAULT_SCOPES } from '../utils/scopes.js';
 
 function getConfig(selectedScopes?: string[]) {
@@ -170,27 +171,15 @@ async function exchangeDeviceCodeForToken(
 /**
  * Stores the tokens from a successful device authorization in the keychain.
  *
- * @returns {Promise<boolean>} - true if the access token and domain were stored
+ * @returns {Promise<boolean>} - true if the session was stored
  */
 async function fetchUserInfo(tokenSet: any): Promise<boolean> {
-  const tenantName = getTenantFromToken(tokenSet.access_token);
-
-  // Store tokens in keychain
-  const tokenStored = await keychain.setToken(tokenSet.access_token);
-  const domainStored = await keychain.setDomain(tenantName);
-
-  if (tokenSet.refresh_token) {
-    await keychain.setRefreshToken(tokenSet.refresh_token);
-    log('Refresh token stored in keychain');
-  }
-
-  if (tokenSet.expires_in) {
-    const expiresAt = Date.now() + tokenSet.expires_in * 1000;
-    await keychain.setTokenExpiresAt(expiresAt);
-    log(`Token expires at: ${new Date(expiresAt).toISOString()}`);
-  }
-
-  return tokenStored && domainStored;
+  return storeSession({
+    accessToken: tokenSet.access_token,
+    domain: getTenantFromToken(tokenSet.access_token),
+    refreshToken: tokenSet.refresh_token,
+    expiresIn: tokenSet.expires_in,
+  });
 }
 
 export async function refreshAccessToken(selectedScopes?: string[]): Promise<string | null> {

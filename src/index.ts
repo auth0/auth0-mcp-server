@@ -114,7 +114,7 @@ program
   .option('--read-only', 'Only expose read-only tools (list and get operations)', false)
   .option(
     '--auth-only',
-    'Only authenticate; do not write any client configuration (e.g. when installed as a Claude Code plugin)',
+    'Only authenticate; leave existing client configuration unchanged (e.g. to log in again after the token expires)',
     false
   )
   .option(

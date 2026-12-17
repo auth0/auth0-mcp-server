@@ -8,11 +8,11 @@ import trackEvent from '../../src/utils/analytics';
 
 // Mock dependencies
 vi.mock('../../src/auth/device-auth-flow', () => ({
-  requestAuthorization: vi.fn().mockResolvedValue(undefined),
+  requestAuthorization: vi.fn().mockResolvedValue(true),
 }));
 
 vi.mock('../../src/auth/client-credentials-flow', () => ({
-  requestClientCredentialsAuthorization: vi.fn().mockResolvedValue(undefined),
+  requestClientCredentialsAuthorization: vi.fn().mockResolvedValue(true),
 }));
 
 vi.mock('../../src/utils/logger', () => ({
@@ -60,6 +60,9 @@ describe('init command with client credentials', () => {
   beforeEach(() => {
     // Backup and replace process.exit
     global.process.exit = mockProcess.exit as any;
+    // Both auth flows report a stored token unless a test says otherwise
+    vi.mocked(requestAuthorization).mockResolvedValue(true);
+    vi.mocked(requestClientCredentialsAuthorization).mockResolvedValue(true);
   });
 
   afterEach(() => {
@@ -180,5 +183,24 @@ describe('init command with client credentials', () => {
       expect(manager.configure).not.toHaveBeenCalled();
     }
     expect(vi.mocked(trackEvent.trackInit)).toHaveBeenCalledWith('auth-only');
+    expect(mockProcess.exit).not.toHaveBeenCalled();
+  });
+
+  it('should exit with an error when authOnly and the token cannot be stored', async () => {
+    vi.mocked(requestClientCredentialsAuthorization).mockResolvedValueOnce(false);
+
+    await init({
+      client: 'claude' as ClientType,
+      tools: ['*'],
+      auth0Domain: 'private-instance.auth0.com',
+      auth0ClientId: 'test-client-id',
+      auth0ClientSecret: 'test-client-secret',
+      authOnly: true,
+    });
+
+    expect(mockProcess.exit).toHaveBeenCalledWith(1);
+    for (const manager of Object.values(vi.mocked(clients))) {
+      expect(manager.configure).not.toHaveBeenCalled();
+    }
   });
 });
