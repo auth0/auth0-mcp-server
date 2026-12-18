@@ -51,6 +51,7 @@ describe('session command', () => {
       );
       expect(cliOutput).toHaveBeenCalledWith(expect.stringContaining(mockDomain));
       expect(cliOutput).toHaveBeenCalledWith(expect.stringContaining('Token expires'));
+      expect(cliOutput).not.toHaveBeenCalledWith(expect.stringContaining('--auth-only'));
     });
 
     it('should show expired token message when token is expired', async () => {
@@ -68,6 +69,7 @@ describe('session command', () => {
 
       // Assert
       expect(cliOutput).toHaveBeenCalledWith(expect.stringContaining('Expired'));
+      expect(cliOutput).toHaveBeenCalledWith(expect.stringContaining('init --auth-only'));
     });
   });
 

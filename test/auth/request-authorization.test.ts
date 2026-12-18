@@ -25,6 +25,7 @@ vi.mock('../../src/utils/logger', () => ({
 // Import the module after mocking
 import { requestAuthorization } from '../../src/auth/device-auth-flow';
 import { getTenantFromToken, promptForBrowserPermission } from '../../src/utils/terminal';
+import { logError } from '../../src/utils/logger';
 
 describe('requestAuthorization interaction option', () => {
   let originalFetch: typeof global.fetch;
@@ -123,6 +124,24 @@ describe('requestAuthorization interaction option', () => {
 
       expect(result).toBe(false);
       expect(vi.mocked(keyringMock.setPassword)).not.toHaveBeenCalled();
+      expect(logError).toHaveBeenCalledWith('Login was denied in the browser.');
+    });
+
+    it('should resolve false when the device code expires', async () => {
+      mockFetch.mockResolvedValueOnce({
+        json: vi.fn().mockResolvedValue(mockDeviceCodeResponse),
+      });
+      mockFetch.mockResolvedValueOnce({
+        json: vi.fn().mockResolvedValue({ error: 'expired_token' }),
+      });
+
+      const result = await requestAuthorization(['read:users'], false);
+
+      expect(result).toBe(false);
+      expect(vi.mocked(keyringMock.setPassword)).not.toHaveBeenCalled();
+      expect(logError).toHaveBeenCalledWith(
+        'The device code expired before the login was approved.'
+      );
     });
 
     it('should resolve false when the keychain cannot store the token', async () => {

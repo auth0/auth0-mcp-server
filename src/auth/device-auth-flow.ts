@@ -146,6 +146,14 @@ async function exchangeDeviceCodeForToken(
         break; // Exit loop once successful
       } else if (['authorization_pending', 'slow_down'].includes(jsonRes.error)) {
         await wait(5000); // Wait before polling again
+      } else if (jsonRes.error === 'access_denied') {
+        stopSpinner();
+        logError('Login was denied in the browser.');
+        break;
+      } else if (jsonRes.error === 'expired_token') {
+        stopSpinner();
+        logError('The device code expired before the login was approved.');
+        break;
       } else {
         stopSpinner();
         logError('Unexpected error:', jsonRes.error);
