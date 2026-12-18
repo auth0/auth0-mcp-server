@@ -1,7 +1,7 @@
 import chalk from 'chalk';
 import { cliOutput } from '../utils/terminal.js';
 import { log, logError } from '../utils/logger.js';
-import { keychain } from '../utils/keychain.js';
+import { storeSession } from './store-session.js';
 import { getAuthenticationClient } from '../utils/auth0-client.js';
 
 /**
@@ -22,11 +22,11 @@ export interface ClientCredentialsConfig {
  * device authorization flow. It uses client credentials flow to obtain an access token.
  *
  * @param {ClientCredentialsConfig} config - Configuration for client credentials flow
- * @returns {Promise<void>}
+ * @returns {Promise<boolean>} - true if the token was obtained and stored in the keychain
  */
 export async function requestClientCredentialsAuthorization(
   config: ClientCredentialsConfig
-): Promise<void> {
+): Promise<boolean> {
   log('Initiating client credentials flow authentication...');
 
   try {
@@ -50,15 +50,22 @@ export async function requestClientCredentialsAuthorization(
     const tokenSet = { access_token, expires_in };
 
     // Store the token information
-    await storeTokenInfo(tokenSet, config.auth0Domain);
+    if (!(await storeTokenInfo(tokenSet, config.auth0Domain))) {
+      cliOutput(
+        `\n${chalk.red('✗')} Authenticated to ${chalk.blue(config.auth0Domain)}, but the token could not be saved to the keychain.\n`
+      );
+      return false;
+    }
 
     cliOutput(
       `\n${chalk.green('✓')} Successfully authenticated to ${chalk.blue(config.auth0Domain)} using client credentials.\n`
     );
+    return true;
   } catch (error) {
     logError('Client credentials authentication error:', error);
     cliOutput(`\n${chalk.red('✗')} Failed to authenticate with client credentials.\n`);
     process.exit(1);
+    return false;
   }
 }
 
@@ -67,26 +74,15 @@ export async function requestClientCredentialsAuthorization(
  *
  * @param {any} tokenSet - Token response from the server
  * @param {string} domain - The domain used for authentication
+ * @returns {Promise<boolean>} - true if the session was stored
  */
-async function storeTokenInfo(tokenSet: any, domain: string): Promise<void> {
+function storeTokenInfo(tokenSet: any, domain: string): Promise<boolean> {
   // For client credentials flow, we use the provided domain directly,
   // as the token may not contain tenant information in the same format as device flow
-
-  // Store access token
-  await keychain.setToken(tokenSet.access_token);
-  await keychain.setDomain(domain);
-
-  // Client credentials flow typically doesn't return refresh tokens
-  // but we'll handle it just in case
-  if (tokenSet.refresh_token) {
-    await keychain.setRefreshToken(tokenSet.refresh_token);
-    log('Refresh token stored in keychain');
-  }
-
-  // Set token expiration
-  if (tokenSet.expires_in) {
-    const expiresAt = Date.now() + tokenSet.expires_in * 1000;
-    await keychain.setTokenExpiresAt(expiresAt);
-    log(`Token expires at: ${new Date(expiresAt).toISOString()}`);
-  }
+  return storeSession({
+    accessToken: tokenSet.access_token,
+    domain,
+    refreshToken: tokenSet.refresh_token,
+    expiresIn: tokenSet.expires_in,
+  });
 }

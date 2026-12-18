@@ -24,7 +24,8 @@ vi.mock('../../src/utils/logger', () => ({
 
 // Import the module after mocking
 import { requestAuthorization } from '../../src/auth/device-auth-flow';
-import { promptForBrowserPermission } from '../../src/utils/terminal';
+import { getTenantFromToken, promptForBrowserPermission } from '../../src/utils/terminal';
+import { logError } from '../../src/utils/logger';
 
 describe('requestAuthorization interaction option', () => {
   let originalFetch: typeof global.fetch;
@@ -95,5 +96,99 @@ describe('requestAuthorization interaction option', () => {
     await requestAuthorization(['read:users']);
 
     expect(promptForBrowserPermission).toHaveBeenCalledTimes(1);
+  });
+
+  describe('result', () => {
+    it('should resolve true only after the tokens are stored in the keychain', async () => {
+      setupSuccessfulAuthFlow();
+
+      const result = await requestAuthorization(['read:users'], false);
+
+      expect(result).toBe(true);
+      expect(vi.mocked(keyringMock.setPassword)).toHaveBeenCalledWith(
+        expect.any(String),
+        'AUTH0_TOKEN',
+        mockTokenResponse.access_token
+      );
+    });
+
+    it('should resolve false when authorization is denied', async () => {
+      mockFetch.mockResolvedValueOnce({
+        json: vi.fn().mockResolvedValue(mockDeviceCodeResponse),
+      });
+      mockFetch.mockResolvedValueOnce({
+        json: vi.fn().mockResolvedValue({ error: 'access_denied' }),
+      });
+
+      const result = await requestAuthorization(['read:users'], false);
+
+      expect(result).toBe(false);
+      expect(vi.mocked(keyringMock.setPassword)).not.toHaveBeenCalled();
+      expect(logError).toHaveBeenCalledWith('Login was denied in the browser.');
+    });
+
+    it('should resolve false when the device code expires', async () => {
+      mockFetch.mockResolvedValueOnce({
+        json: vi.fn().mockResolvedValue(mockDeviceCodeResponse),
+      });
+      mockFetch.mockResolvedValueOnce({
+        json: vi.fn().mockResolvedValue({ error: 'expired_token' }),
+      });
+
+      const result = await requestAuthorization(['read:users'], false);
+
+      expect(result).toBe(false);
+      expect(vi.mocked(keyringMock.setPassword)).not.toHaveBeenCalled();
+      expect(logError).toHaveBeenCalledWith(
+        'The device code expired before the login was approved.'
+      );
+    });
+
+    it('should resolve false when the keychain cannot store the token', async () => {
+      setupSuccessfulAuthFlow();
+      vi.mocked(keyringMock.setPassword).mockRejectedValue(new Error('keychain locked'));
+
+      const result = await requestAuthorization(['read:users'], false);
+
+      expect(result).toBe(false);
+      // Stops at the failed token write: no domain, refresh token or fresh expiry is stored
+      expect(vi.mocked(keyringMock.setPassword)).toHaveBeenCalledTimes(1);
+    });
+
+    it('should clear the keychain when the domain cannot be stored after the token', async () => {
+      setupSuccessfulAuthFlow();
+      vi.mocked(keyringMock.setPassword)
+        .mockResolvedValueOnce()
+        .mockRejectedValueOnce(new Error('keychain locked'));
+
+      const result = await requestAuthorization(['read:users'], false);
+
+      expect(result).toBe(false);
+      expect(vi.mocked(keyringMock.setPassword)).not.toHaveBeenCalledWith(
+        expect.any(String),
+        'AUTH0_TOKEN_EXPIRES_AT',
+        expect.any(String)
+      );
+      // The new token is not left next to the previous session's domain
+      expect(vi.mocked(keyringMock.deletePassword)).toHaveBeenCalledWith(
+        expect.any(String),
+        'AUTH0_TOKEN'
+      );
+    });
+
+    it('should exit with an error when the token cannot be decoded', async () => {
+      const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
+      setupSuccessfulAuthFlow();
+      vi.mocked(getTenantFromToken).mockImplementationOnce(() => {
+        throw new Error('invalid token');
+      });
+
+      const result = await requestAuthorization(['read:users'], false);
+
+      expect(exitSpy).toHaveBeenCalledWith(1);
+      expect(result).toBe(false);
+      expect(vi.mocked(keyringMock.setPassword)).not.toHaveBeenCalled();
+      exitSpy.mockRestore();
+    });
   });
 });

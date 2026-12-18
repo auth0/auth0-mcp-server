@@ -40,7 +40,9 @@ const validateAuthorization = async (): Promise<boolean> => {
   if (!token) {
     logError(`${chalk.red('Authorization Error:')} No valid authorization token found`);
     logError(`${chalk.bold('Recommended actions:')}`);
-    logError(`1. Run ${chalk.cyan('npx @auth0/auth0-mcp-server init')} to authorize with Auth0`);
+    logError(
+      `1. Run ${chalk.cyan('npx @auth0/auth0-mcp-server init --auth-only')} to authorize with Auth0`
+    );
     logError(
       `2. Use ${chalk.cyan('npx @auth0/auth0-mcp-server session')} to check your current session status`
     );
@@ -55,7 +57,7 @@ const validateAuthorization = async (): Promise<boolean> => {
     logError(`${chalk.red('Authorization Error:')} Token has expired (on ${expiryDate})`);
     logError(`${chalk.bold('Recommended actions:')}`);
     logError(
-      `1. Run ${chalk.cyan('npx @auth0/auth0-mcp-server init')} to refresh your authorization`
+      `1. Run ${chalk.cyan('npx @auth0/auth0-mcp-server init --auth-only')} to refresh your authorization`
     );
     logError(
       `2. Use ${chalk.cyan('npx @auth0/auth0-mcp-server session')} to check your current session details`
@@ -68,7 +70,9 @@ const validateAuthorization = async (): Promise<boolean> => {
   if (!domain) {
     logError(`${chalk.red('Authorization Error:')} No Auth0 domain found in configuration`);
     logError(`${chalk.bold('Recommended actions:')}`);
-    logError(`1. Run ${chalk.cyan('npx @auth0/auth0-mcp-server init')} to authorize with Auth0`);
+    logError(
+      `1. Run ${chalk.cyan('npx @auth0/auth0-mcp-server init --auth-only')} to authorize with Auth0`
+    );
     logError(
       `2. Use ${chalk.cyan('npx @auth0/auth0-mcp-server session')} to check your current configuration`
     );
@@ -113,7 +117,9 @@ const run = async (options: RunOptions): Promise<void> => {
 
     // Check if AUTH0_TOKEN is set without AUTH0_DOMAIN
     if (process.env.AUTH0_TOKEN && !process.env.AUTH0_DOMAIN) {
-      logError('AUTH0_TOKEN is set but AUTH0_DOMAIN is required. Set AUTH0_DOMAIN to your Auth0 tenant domain (e.g. your-tenant.auth0.com)');
+      logError(
+        'AUTH0_TOKEN is set but AUTH0_DOMAIN is required. Set AUTH0_DOMAIN to your Auth0 tenant domain (e.g. your-tenant.auth0.com)'
+      );
       process.exit(1);
     }
 

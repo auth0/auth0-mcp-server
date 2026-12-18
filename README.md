@@ -163,7 +163,7 @@ gemini extensions install https://github.com/auth0/auth0-mcp-server
 Authenticate once with Auth0:
 
 ```bash
-npx @auth0/auth0-mcp-server init
+npx @auth0/auth0-mcp-server init --auth-only
 ```
 
 Then add the Self-Hosted Auth0 MCP Server to Codex:
@@ -445,6 +445,9 @@ This will start the device authorization flow, allowing you to log in to your Au
 > [!TIP]
 > Using the `--no-interaction` flag skips the user interaction (press return) to open the browser during setup. This can be useful if the Self-Hosted Auth0 MCP Server is initiated in certain environments like an AI Agent.
 
+> [!TIP]
+> Using the `--auth-only` flag authenticates without writing any MCP client configuration. Use it to log in again after your token expires, or when you configured the server by hand. Re-running `init` without it rewrites the client configuration and resets `--tools` and `--read-only` to the values passed in that run. `--client`, `--tools` and `--read-only` have no effect with `--auth-only`.
+
 ### Session Management
 
 To see information about your current authentication session:
@@ -553,7 +556,7 @@ To use the Self-Hosted Auth0 MCP Server with any other MCP Client, you can add t
 4. **Invalid Auth0 Configuration Error**
    - This typically happens when your authorization token is missing or expired
    - Run `npx @auth0/auth0-mcp-server session` to check your token status
-   - If expired or missing, run `npx @auth0/auth0-mcp-server init` to authenticate
+   - If expired or missing, run `npx @auth0/auth0-mcp-server init --auth-only` to authenticate again without changing your client configuration
 
 > [!TIP]
 > Most connection issues can be resolved by restarting both the server and Claude Desktop.

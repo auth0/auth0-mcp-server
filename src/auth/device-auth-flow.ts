@@ -9,6 +9,7 @@ import {
 } from '../utils/terminal.js';
 import { log, logError } from '../utils/logger.js';
 import { keychain } from '../utils/keychain.js';
+import { storeSession } from './store-session.js';
 import { DEFAULT_SCOPES } from '../utils/scopes.js';
 
 function getConfig(selectedScopes?: string[]) {
@@ -27,7 +28,15 @@ function getConfig(selectedScopes?: string[]) {
   };
 }
 
-async function requestAuthorization(selectedScopes?: string[], interaction: boolean = true) {
+/**
+ * Runs the device authorization flow and stores the resulting tokens in the keychain.
+ *
+ * @returns {Promise<boolean>} - true once the token is stored, false if authorization did not complete
+ */
+async function requestAuthorization(
+  selectedScopes?: string[],
+  interaction: boolean = true
+): Promise<boolean> {
   const config = getConfig(selectedScopes);
   const body: any = {
     client_id: config.clientId,
@@ -60,7 +69,7 @@ async function requestAuthorization(selectedScopes?: string[], interaction: bool
         await promptForBrowserPermission();
       }
       openBrowser(jsonRes.verification_uri_complete);
-      await exchangeDeviceCodeForToken(jsonRes, selectedScopes);
+      return await exchangeDeviceCodeForToken(jsonRes, selectedScopes);
     } else {
       logError('Error', jsonRes);
       process.exit(1);
@@ -69,6 +78,7 @@ async function requestAuthorization(selectedScopes?: string[], interaction: bool
     logError('Error', err);
     process.exit(1);
   }
+  return false;
 }
 
 function wait(ms: number) {
@@ -101,8 +111,18 @@ function openBrowser(url: string) {
     });
 }
 
-async function exchangeDeviceCodeForToken(deviceCode: any, selectedScopes?: string[]) {
+/**
+ * Polls for the device code token and stores it in the keychain.
+ *
+ * @returns {Promise<boolean>} - true once the token is stored, false if authorization did not
+ *   complete or the token could not be stored
+ */
+async function exchangeDeviceCodeForToken(
+  deviceCode: any,
+  selectedScopes?: string[]
+): Promise<boolean> {
   const config = getConfig(selectedScopes);
+  let tokenSet: any = null;
   startSpinner('Waiting for authorization...');
   while (true) {
     try {
@@ -122,10 +142,18 @@ async function exchangeDeviceCodeForToken(deviceCode: any, selectedScopes?: stri
       const jsonRes = await response.json();
 
       if (!jsonRes.error) {
-        fetchUserInfo(jsonRes); // Success case
+        tokenSet = jsonRes; // Success case
         break; // Exit loop once successful
       } else if (['authorization_pending', 'slow_down'].includes(jsonRes.error)) {
         await wait(5000); // Wait before polling again
+      } else if (jsonRes.error === 'access_denied') {
+        stopSpinner();
+        logError('Login was denied in the browser.');
+        break;
+      } else if (jsonRes.error === 'expired_token') {
+        stopSpinner();
+        logError('The device code expired before the login was approved.');
+        break;
       } else {
         stopSpinner();
         logError('Unexpected error:', jsonRes.error);
@@ -138,25 +166,28 @@ async function exchangeDeviceCodeForToken(deviceCode: any, selectedScopes?: stri
     }
   }
   stopSpinner();
+
+  if (!tokenSet) {
+    return false;
+  }
+
+  // Awaited so the tokens are stored before the caller continues. If the token can't
+  // be decoded, the error propagates to requestAuthorization, which reports it and exits.
+  return fetchUserInfo(tokenSet);
 }
 
-async function fetchUserInfo(tokenSet: any) {
-  const tenantName = getTenantFromToken(tokenSet.access_token);
-
-  // Store tokens in keychain
-  await keychain.setToken(tokenSet.access_token);
-  await keychain.setDomain(tenantName);
-
-  if (tokenSet.refresh_token) {
-    await keychain.setRefreshToken(tokenSet.refresh_token);
-    log('Refresh token stored in keychain');
-  }
-
-  if (tokenSet.expires_in) {
-    const expiresAt = Date.now() + tokenSet.expires_in * 1000;
-    await keychain.setTokenExpiresAt(expiresAt);
-    log(`Token expires at: ${new Date(expiresAt).toISOString()}`);
-  }
+/**
+ * Stores the tokens from a successful device authorization in the keychain.
+ *
+ * @returns {Promise<boolean>} - true if the session was stored
+ */
+async function fetchUserInfo(tokenSet: any): Promise<boolean> {
+  return storeSession({
+    accessToken: tokenSet.access_token,
+    domain: getTenantFromToken(tokenSet.access_token),
+    refreshToken: tokenSet.refresh_token,
+    expiresIn: tokenSet.expires_in,
+  });
 }
 
 export async function refreshAccessToken(selectedScopes?: string[]): Promise<string | null> {
@@ -313,7 +344,9 @@ export async function getValidAccessToken(): Promise<string | null> {
     const expired = await isTokenExpired();
 
     if (expired) {
-      log('Token is expired. Please authenticate again using `npx @auth0/auth0-mcp-server init`');
+      log(
+        'Token is expired. Please authenticate again using `npx @auth0/auth0-mcp-server init --auth-only`'
+      );
       return null;
     }
 

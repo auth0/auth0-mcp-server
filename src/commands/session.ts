@@ -48,7 +48,10 @@ const createExpirationMessage = (expiresAt: number): string => {
     const hoursRemaining = Math.floor(expiresIn / (1000 * 60 * 60));
     return `${chalk.bold('Token expires:')} in ${hoursRemaining} hours (${formatDate(expiresAt)})\n`;
   } else {
-    return `${chalk.bold('Token status:')} ${chalk.red('Expired')} on ${formatDate(expiresAt)}\n`;
+    return [
+      `${chalk.bold('Token status:')} ${chalk.red('Expired')} on ${formatDate(expiresAt)}`,
+      `To log in again without changing your client config, run ${chalk.cyan('npx @auth0/auth0-mcp-server init --auth-only')}\n`,
+    ].join('\n');
   }
 };
 
