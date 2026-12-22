@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { requestClientCredentialsAuthorization } from '../../src/auth/client-credentials-flow';
 import { keychain } from '../../src/utils/keychain';
+import { cliOutput } from '../../src/utils/terminal';
 
 // Mock dependencies
 vi.mock('../../src/utils/logger', () => ({
@@ -13,12 +14,15 @@ vi.mock('../../src/utils/terminal', () => ({
   getTenantFromToken: vi.fn().mockReturnValue('test-tenant'),
 }));
 
-vi.mock('../../src/utils/keychain', () => ({
+vi.mock('../../src/utils/keychain', async (importOriginal) => ({
+  KeychainItem: (await importOriginal<typeof import('../../src/utils/keychain')>()).KeychainItem,
   keychain: {
-    setToken: vi.fn().mockResolvedValue(undefined),
-    setDomain: vi.fn().mockResolvedValue(undefined),
-    setRefreshToken: vi.fn().mockResolvedValue(undefined),
-    setTokenExpiresAt: vi.fn().mockResolvedValue(undefined),
+    setToken: vi.fn().mockResolvedValue(true),
+    setDomain: vi.fn().mockResolvedValue(true),
+    setRefreshToken: vi.fn().mockResolvedValue(true),
+    setTokenExpiresAt: vi.fn().mockResolvedValue(true),
+    delete: vi.fn().mockResolvedValue(false),
+    clearAll: vi.fn().mockResolvedValue([]),
   },
 }));
 
@@ -34,6 +38,10 @@ describe('client-credentials-flow', () => {
     global.fetch = mockFetch;
     // Backup and replace process.exit
     global.process.exit = mockProcess.exit as any;
+    // The keychain reports each write as stored
+    vi.mocked(keychain.setToken).mockResolvedValue(true);
+    vi.mocked(keychain.setDomain).mockResolvedValue(true);
+    vi.mocked(keychain.setTokenExpiresAt).mockResolvedValue(true);
   });
 
   afterEach(() => {
@@ -65,7 +73,8 @@ describe('client-credentials-flow', () => {
       };
 
       // Execute the function
-      await requestClientCredentialsAuthorization(testConfig);
+      const result = await requestClientCredentialsAuthorization(testConfig);
+      expect(result).toBe(true);
 
       // Verify fetch was called with the right parameters
       expect(mockFetch).toHaveBeenCalledWith(
@@ -94,6 +103,8 @@ describe('client-credentials-flow', () => {
       expect(keychain.setTokenExpiresAt).toHaveBeenCalledWith(
         expect.any(Number) // We don't need to test the exact timestamp
       );
+      // Client credentials return no refresh token, so a previous one is removed
+      expect(keychain.delete).toHaveBeenCalledWith('AUTH0_REFRESH_TOKEN');
     });
 
     it('should handle authentication errors', async () => {
@@ -167,6 +178,49 @@ describe('client-credentials-flow', () => {
       const fetchCall = mockFetch.mock.calls[0];
       const requestBody = fetchCall[1].body;
       expect(requestBody.get('audience')).toBe(`https://${testConfig.auth0Domain}/api/v2/`);
+    });
+
+    describe('when the keychain cannot store the token', () => {
+      const testConfig = {
+        auth0Domain: 'test-domain.auth0.com',
+        auth0ClientId: 'test-client-id',
+        auth0ClientSecret: 'test-client-secret',
+      };
+
+      beforeEach(() => {
+        mockFetch.mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          json: async () => ({ access_token: 'test-access-token', expires_in: 86400 }),
+        });
+      });
+
+      it('should resolve false without reporting success or writing the expiry', async () => {
+        vi.mocked(keychain.setToken).mockResolvedValue(false);
+
+        const result = await requestClientCredentialsAuthorization(testConfig);
+
+        expect(result).toBe(false);
+        expect(keychain.setDomain).not.toHaveBeenCalled();
+        expect(keychain.setTokenExpiresAt).not.toHaveBeenCalled();
+        expect(cliOutput).toHaveBeenCalledWith(
+          expect.stringContaining('could not be saved to the keychain')
+        );
+        expect(cliOutput).not.toHaveBeenCalledWith(
+          expect.stringContaining('Successfully authenticated')
+        );
+        expect(mockProcess.exit).not.toHaveBeenCalled();
+      });
+
+      it('should clear the keychain when the domain cannot be stored after the token', async () => {
+        vi.mocked(keychain.setDomain).mockResolvedValue(false);
+
+        const result = await requestClientCredentialsAuthorization(testConfig);
+
+        expect(result).toBe(false);
+        expect(keychain.setTokenExpiresAt).not.toHaveBeenCalled();
+        expect(keychain.clearAll).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });
