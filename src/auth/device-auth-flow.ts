@@ -173,7 +173,14 @@ async function exchangeDeviceCodeForToken(
 
   // Awaited so the tokens are stored before the caller continues. If the token can't
   // be decoded, the error propagates to requestAuthorization, which reports it and exits.
-  return fetchUserInfo(tokenSet);
+  const stored = await fetchUserInfo(tokenSet);
+  if (!stored) {
+    // The keychain error itself is only logged under DEBUG, so say what happened here.
+    cliOutput(
+      `\n${chalk.red('✗')} Authenticated, but the token could not be saved to the keychain.\n`
+    );
+  }
+  return stored;
 }
 
 /**

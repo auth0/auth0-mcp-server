@@ -150,9 +150,10 @@ const init = async (options: InitOptions): Promise<void> => {
   if (options.authOnly) {
     // Without a client to configure, a failed login must not look like success: the
     // keychain may still hold an older session that `session` would report as valid.
+    // The login flows have already printed why it failed (denied, expired, keychain error).
     if (!authenticated) {
       cliOutput(
-        `\n${chalk.red('✗')} No new credentials were saved. Run the same ${chalk.cyan('init --auth-only')} command again.\n`
+        `\n${chalk.red('✗')} Login did not complete. Check the error above and run ${chalk.cyan('init --auth-only')} again. Use ${chalk.cyan('npx @auth0/auth0-mcp-server session')} to see what the keychain holds.\n`
       );
       process.exit(1);
       return;
@@ -173,6 +174,14 @@ const init = async (options: InitOptions): Promise<void> => {
 
   // Configure the requested client
   await configureClient(options.client, options);
+
+  // A failed login still configures the client, as before, but must not look like a clean
+  // setup: the keychain may hold no session, or an older one.
+  if (!authenticated) {
+    cliOutput(
+      `\n${chalk.yellow('!')} Login did not complete, but the client was configured. Check the error above and run ${chalk.cyan('npx @auth0/auth0-mcp-server init --auth-only')} to log in again.\n`
+    );
+  }
 };
 
 /**

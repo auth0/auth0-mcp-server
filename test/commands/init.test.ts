@@ -82,8 +82,8 @@ describe('Init Module', () => {
     // Arrange
     vi.resetAllMocks();
 
-    // Set default mock return values
-    mockedRequestAuth.mockResolvedValue(undefined);
+    // Set default mock return values: the login succeeds unless a test says otherwise
+    mockedRequestAuth.mockResolvedValue(true);
     mockedPromptForScopeSelection.mockResolvedValue([]);
   });
 
@@ -254,8 +254,9 @@ describe('Init Module', () => {
 
       expect(exitSpy).toHaveBeenCalledWith(1);
       expect(mockedCliOutput).toHaveBeenCalledWith(
-        expect.stringContaining('No new credentials were saved')
+        expect.stringContaining('Login did not complete')
       );
+      expect(mockedCliOutput).toHaveBeenCalledWith(expect.stringContaining('session'));
       expect(mockedCliOutput).not.toHaveBeenCalledWith(
         expect.stringContaining('Skipped client configuration')
       );
@@ -346,11 +347,31 @@ describe('Init Module', () => {
       exitSpy.mockRestore();
     });
 
+    it('should warn after configuring the client when the login fails without authOnly', async () => {
+      mockedRequestAuth.mockResolvedValue(false);
+
+      await init({ client: 'claude', tools: ['*'], scopes: ['read:clients'] });
+
+      const warningCall = mockedCliOutput.mock.calls.findIndex(([message]) =>
+        message.includes('Login did not complete, but the client was configured')
+      );
+      expect(warningCall).toBeGreaterThanOrEqual(0);
+      expect(mockedCliOutput.mock.calls[warningCall][0]).toContain('init --auth-only');
+      // Printed after the client was configured, so it is the last thing the user reads
+      expect(mockedClaudeConfigure).toHaveBeenCalledTimes(1);
+      expect(mockedClaudeConfigure.mock.invocationCallOrder[0]).toBeLessThan(
+        mockedCliOutput.mock.invocationCallOrder[warningCall]
+      );
+    });
+
     it('should still configure the client when authOnly is false', async () => {
       await init({ client: 'claude', tools: ['*'], scopes: ['read:clients'], authOnly: false });
 
       expect(mockedClaudeConfigure).toHaveBeenCalledTimes(1);
       expect(mockedCliOutput).not.toHaveBeenCalledWith(expect.stringContaining('--auth-only'));
+      expect(mockedCliOutput).not.toHaveBeenCalledWith(
+        expect.stringContaining('Login did not complete')
+      );
     });
   });
 });

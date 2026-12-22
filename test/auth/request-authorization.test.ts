@@ -24,7 +24,11 @@ vi.mock('../../src/utils/logger', () => ({
 
 // Import the module after mocking
 import { requestAuthorization } from '../../src/auth/device-auth-flow';
-import { getTenantFromToken, promptForBrowserPermission } from '../../src/utils/terminal';
+import {
+  cliOutput,
+  getTenantFromToken,
+  promptForBrowserPermission,
+} from '../../src/utils/terminal';
 import { logError } from '../../src/utils/logger';
 
 describe('requestAuthorization interaction option', () => {
@@ -153,6 +157,20 @@ describe('requestAuthorization interaction option', () => {
       expect(result).toBe(false);
       // Stops at the failed token write: no domain, refresh token or fresh expiry is stored
       expect(vi.mocked(keyringMock.setPassword)).toHaveBeenCalledTimes(1);
+      // The keychain error is only logged under DEBUG, so the user is told directly
+      expect(cliOutput).toHaveBeenCalledWith(
+        expect.stringContaining('could not be saved to the keychain')
+      );
+    });
+
+    it('should not report a keychain failure when the tokens are stored', async () => {
+      setupSuccessfulAuthFlow();
+
+      await requestAuthorization(['read:users'], false);
+
+      expect(cliOutput).not.toHaveBeenCalledWith(
+        expect.stringContaining('could not be saved to the keychain')
+      );
     });
 
     it('should clear the keychain when the domain cannot be stored after the token', async () => {
@@ -164,6 +182,9 @@ describe('requestAuthorization interaction option', () => {
       const result = await requestAuthorization(['read:users'], false);
 
       expect(result).toBe(false);
+      expect(cliOutput).toHaveBeenCalledWith(
+        expect.stringContaining('could not be saved to the keychain')
+      );
       expect(vi.mocked(keyringMock.setPassword)).not.toHaveBeenCalledWith(
         expect.any(String),
         'AUTH0_TOKEN_EXPIRES_AT',
