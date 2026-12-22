@@ -1,5 +1,23 @@
 # Change Log
 
+## [v0.1.0-beta.20](https://github.com/auth0/auth0-mcp-server/tree/v0.1.0-beta.20) (2026-12-22)
+[Full Changelog](https://github.com/auth0/auth0-mcp-server/compare/v0.1.0-beta.19...v0.1.0-beta.20)
+
+**Upgrade notes**
+- Windows and Linux: run `npx @auth0/auth0-mcp-server init --auth-only` once to log in again. Private Cloud: also pass `--auth0-domain`, `--auth0-client-id` and `--auth0-client-secret`
+- macOS: no action needed
+
+**Added**
+- Add `init --auth-only` to log in without changing the client configuration [\#238](https://github.com/auth0/auth0-mcp-server/pull/238) ([arpit-jn](https://github.com/arpit-jn))
+- Add Devin (CLI and Desktop) client: `init --client devin` [\#233](https://github.com/auth0/auth0-mcp-server/pull/233) ([jtemporal](https://github.com/jtemporal))
+
+**Changed**
+- Replace deprecated `@github/keytar` with `@napi-rs/keyring`. Windows and Linux: log in again (see upgrade notes) [\#237](https://github.com/auth0/auth0-mcp-server/pull/237) ([arpit-jn](https://github.com/arpit-jn))
+- Rename to "Self-Hosted Auth0 MCP Server" in docs and package metadata [\#232](https://github.com/auth0/auth0-mcp-server/pull/232) ([jtemporal](https://github.com/jtemporal))
+
+**Security**
+- Mask resource server `signing_secret` in tool responses [\#217](https://github.com/auth0/auth0-mcp-server/pull/217) ([ThomasWunderlich](https://github.com/ThomasWunderlich))
+
 ## [v0.1.0-beta.19](https://github.com/auth0/auth0-mcp-server/tree/v0.1.0-beta.19) (2026-08-13)
 [Full Changelog](https://github.com/auth0/auth0-mcp-server/compare/v0.1.0-beta.18...v0.1.0-beta.19)
 
