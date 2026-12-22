@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { requestAuthorization } from '../../src/auth/device-auth-flow';
 import { log, logError } from '../../src/utils/logger';
-import { promptForScopeSelection } from '../../src/utils/terminal.js';
+import { cliOutput, promptForScopeSelection } from '../../src/utils/terminal.js';
 import type { ClientManager, ClientType } from '../../src/clients/types.js';
 
 // Mock all dependencies first
@@ -76,13 +76,14 @@ describe('Init Module', () => {
   const mockedClaudeCodeConfigure = vi.mocked(clients['claude-code'].configure);
   const mockedLog = vi.mocked(log);
   const mockedPromptForScopeSelection = vi.mocked(promptForScopeSelection);
+  const mockedCliOutput = vi.mocked(cliOutput);
 
   beforeEach(() => {
     // Arrange
     vi.resetAllMocks();
 
-    // Set default mock return values
-    mockedRequestAuth.mockResolvedValue(undefined);
+    // Set default mock return values: the login succeeds unless a test says otherwise
+    mockedRequestAuth.mockResolvedValue(true);
     mockedPromptForScopeSelection.mockResolvedValue([]);
   });
 
@@ -234,6 +235,142 @@ describe('Init Module', () => {
       expect(mockedRequestAuth).toHaveBeenCalledWith(
         ['read:clients', 'read:actions'],
         mockInteractive
+      );
+    });
+  });
+
+  describe('Auth-only mode', () => {
+    const allConfigureMocks = () => Object.values(clients).map((manager) => manager.configure);
+
+    beforeEach(() => {
+      mockedRequestAuth.mockResolvedValue(true);
+    });
+
+    it('should exit with an error and skip the success message when the login fails', async () => {
+      const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
+      mockedRequestAuth.mockResolvedValue(false);
+
+      await init({ client: 'claude', tools: ['*'], scopes: ['read:clients'], authOnly: true });
+
+      expect(exitSpy).toHaveBeenCalledWith(1);
+      expect(mockedCliOutput).toHaveBeenCalledWith(
+        expect.stringContaining('Login did not complete')
+      );
+      expect(mockedCliOutput).toHaveBeenCalledWith(expect.stringContaining('session'));
+      expect(mockedCliOutput).not.toHaveBeenCalledWith(
+        expect.stringContaining('Skipped client configuration')
+      );
+      for (const configure of allConfigureMocks()) {
+        expect(configure).not.toHaveBeenCalled();
+      }
+      exitSpy.mockRestore();
+    });
+
+    it.each(['claude', 'claude-code'] as ClientType[])(
+      'should authenticate without configuring any client (client=%s)',
+      async (clientType) => {
+        mockedPromptForScopeSelection.mockResolvedValue(['read:clients']);
+
+        await init({
+          client: clientType,
+          tools: ['*'],
+          scopes: ['read:clients'],
+          interaction: false,
+          authOnly: true,
+        });
+
+        expect(mockedPromptForScopeSelection).toHaveBeenCalledWith(['read:clients']);
+        expect(mockedRequestAuth).toHaveBeenCalledWith(['read:clients'], false);
+        for (const configure of allConfigureMocks()) {
+          expect(configure).not.toHaveBeenCalled();
+        }
+        expect(mockedCliOutput).toHaveBeenCalledWith(
+          expect.stringContaining('Credentials stored in the keychain')
+        );
+        expect(mockedCliOutput).toHaveBeenCalledWith(
+          expect.stringContaining('Skipped client configuration (--auth-only)')
+        );
+      }
+    );
+
+    it('should not log a tool selection or read-only mode that will not be applied', async () => {
+      await init({
+        client: 'claude',
+        tools: ['auth0_list_*'],
+        readOnly: true,
+        scopes: ['read:clients'],
+        authOnly: true,
+      });
+
+      expect(vi.mocked(log)).not.toHaveBeenCalledWith(
+        expect.stringContaining('Configuring server with selected tools')
+      );
+      expect(vi.mocked(log)).not.toHaveBeenCalledWith(
+        expect.stringContaining('Running in read-only mode')
+      );
+    });
+
+    it('should warn that --read-only and --tools are ignored', async () => {
+      await init({
+        client: 'claude',
+        tools: ['auth0_list_*'],
+        readOnly: true,
+        scopes: ['read:clients'],
+        authOnly: true,
+      });
+
+      expect(mockedCliOutput).toHaveBeenCalledWith(
+        expect.stringContaining('ignored with --auth-only')
+      );
+      expect(mockedClaudeConfigure).not.toHaveBeenCalled();
+    });
+
+    it.each([[['*']], [[]]])(
+      'should not warn when only default tools are used (tools=%j)',
+      async (tools) => {
+        await init({ client: 'claude', tools, scopes: ['read:clients'], authOnly: true });
+
+        expect(mockedCliOutput).not.toHaveBeenCalledWith(
+          expect.stringContaining('ignored with --auth-only')
+        );
+      }
+    );
+
+    it('should keep the existing behavior for a failed login without authOnly', async () => {
+      const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
+      mockedRequestAuth.mockResolvedValue(false);
+
+      await init({ client: 'claude', tools: ['*'], scopes: ['read:clients'] });
+
+      expect(exitSpy).not.toHaveBeenCalled();
+      expect(mockedClaudeConfigure).toHaveBeenCalledTimes(1);
+      exitSpy.mockRestore();
+    });
+
+    it('should warn after configuring the client when the login fails without authOnly', async () => {
+      mockedRequestAuth.mockResolvedValue(false);
+
+      await init({ client: 'claude', tools: ['*'], scopes: ['read:clients'] });
+
+      const warningCall = mockedCliOutput.mock.calls.findIndex(([message]) =>
+        message.includes('Login did not complete, but the client was configured')
+      );
+      expect(warningCall).toBeGreaterThanOrEqual(0);
+      expect(mockedCliOutput.mock.calls[warningCall][0]).toContain('init --auth-only');
+      // Printed after the client was configured, so it is the last thing the user reads
+      expect(mockedClaudeConfigure).toHaveBeenCalledTimes(1);
+      expect(mockedClaudeConfigure.mock.invocationCallOrder[0]).toBeLessThan(
+        mockedCliOutput.mock.invocationCallOrder[warningCall]
+      );
+    });
+
+    it('should still configure the client when authOnly is false', async () => {
+      await init({ client: 'claude', tools: ['*'], scopes: ['read:clients'], authOnly: false });
+
+      expect(mockedClaudeConfigure).toHaveBeenCalledTimes(1);
+      expect(mockedCliOutput).not.toHaveBeenCalledWith(expect.stringContaining('--auth-only'));
+      expect(mockedCliOutput).not.toHaveBeenCalledWith(
+        expect.stringContaining('Login did not complete')
       );
     });
   });

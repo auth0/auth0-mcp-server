@@ -113,6 +113,11 @@ program
   )
   .option('--read-only', 'Only expose read-only tools (list and get operations)', false)
   .option(
+    '--auth-only',
+    'Only authenticate; leave existing client configuration unchanged (e.g. to log in again after the token expires)',
+    false
+  )
+  .option(
     '--interaction',
     'Prompt the user for any interaction, and open the browser to authenticate automatically',
     true

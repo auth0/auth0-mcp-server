@@ -175,6 +175,13 @@ class Terminal {
     // Clear any existing spinner
     this.stopSpinnerWithoutMessage();
 
+    // Without a terminal (piped output, background runs), redrawing frames only floods
+    // the output, so print the message once instead.
+    if (!process.stdout.isTTY) {
+      process.stdout.write(`${message}\n`);
+      return;
+    }
+
     // Initial spinner state
     process.stdout.write(`\r${chalk.cyan(this.spinnerConfig.frames[0])} ${message}`);
 
