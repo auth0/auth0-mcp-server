@@ -1,8 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import keytar from '@github/keytar';
+import { keyringMock } from '../mocks/keyring';
 
 // Mock all dependencies before importing the module
-vi.mock('@github/keytar');
+vi.mock('@napi-rs/keyring', async () =>
+  (await import('../mocks/keyring')).createKeyringModuleMock()
+);
 vi.mock('open', () => ({
   default: vi.fn().mockResolvedValue(undefined),
 }));
@@ -51,8 +53,8 @@ describe('requestAuthorization interaction option', () => {
     // Reset all mocks
     vi.clearAllMocks();
 
-    // Setup keytar mock
-    vi.mocked(keytar.setPassword).mockResolvedValue();
+    // Setup keyring mock
+    vi.mocked(keyringMock.setPassword).mockResolvedValue();
   });
 
   afterEach(() => {

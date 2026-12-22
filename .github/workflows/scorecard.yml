@@ -6,24 +6,19 @@ name: Scorecard analysis
 # Scorecard requirements
 # ──────────────────────
 # • Supported triggers (per OSSF) are push and schedule on the default branch.
-#   pull_request is added below ONLY as a smoke test on a real runner from the PR.
-#   workflow_dispatch provides manual smoke tests after this workflow exists on the default branch.
-#   OSSF officially documents both triggers as EXPERIMENTAL ("The pull_request and
-#   workflow_dispatch triggers are experimental" — scorecard-action README); the docs do not
-#   detail how results differ on them. Because they are experimental, treat a PR run as a
-#   smoke signal only — this workflow is fully validated only after merge to the default branch.
+#   workflow_dispatch gives a manual re-run once this workflow exists on the default branch.
+#   There is no pull_request trigger: Scorecard scores the repository, not the PR diff, and
+#   OSSF documents pull_request as experimental.
 # • The checkout step MUST set persist-credentials: false (required by Scorecard's
 #   security model to avoid leaking the GITHUB_TOKEN into the analysis environment).
 # • publish_results: true publishes to the public Scorecard API and enables the
 #   Scorecard badge. It requires id-token: write on the job AND a push/schedule
-#   event — it must stay false on pull_request/workflow_dispatch. Set to 'false' to
+#   event — it must stay false on workflow_dispatch. Set to 'false' to
 #   keep results private (id-token can then be omitted from the job permissions).
 
 on:
   push:
     branches: ['main']
-  pull_request:
-    branches: ['main']   # EXPERIMENTAL per OSSF: smoke test only, not an authoritative result
   workflow_dispatch: {}              # EXPERIMENTAL per OSSF: manual re-run, available only after merge (default-branch copy)
   schedule:
     - cron: '30 1 * * 6'   # weekly, Saturday 01:30 UTC
@@ -34,9 +29,8 @@ jobs:
   analysis:
     name: Scorecard analysis
     runs-on: ubuntu-latest
-    # No event guard: pull_request and workflow_dispatch are allowed to run as an
-    # experimental smoke test (see the header). Keep publish_results: false on those
-    # events — publishing requires a push/schedule event and id-token: write.
+    # Keep publish_results: false on workflow_dispatch: publishing requires a push/schedule
+    # event and id-token: write.
     permissions:
       security-events: write   # upload SARIF to the Security tab / Code Scanning dashboard
       # id-token: write           # OIDC token for Scorecard's public API publishing (publish_results: true)
@@ -45,12 +39,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false   # required by Scorecard — do not remove
 
       - name: Run analysis
-        uses: ossf/scorecard-action@4eaacf0543bb3f2c246792bd56e8cdeffafb205a # v2.4.3
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
         with:
           results_file: results.sarif
           results_format: sarif
@@ -62,19 +56,16 @@ jobs:
       # Upload SARIF as a workflow artifact (optional — comment out to disable).
       # https://docs.github.com/en/actions/advanced-guides/storing-workflow-data-as-artifacts
       - name: Upload artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: SARIF file
           path: results.sarif
           retention-days: 5 # adjust as needed
 
       # Upload SARIF to GitHub Code Scanning dashboard (optional — comment out to disable).
-      # Skipped only for fork PRs: there the GITHUB_TOKEN is read-only (no security-events: write)
-      # and the upload fails. The guard still runs on push/schedule and on same-repo PRs, where the
-      # token can write. (github.event.pull_request is null on push/schedule, so !…fork is true.)
       - name: Upload to code-scanning
         if: ${{ !github.event.pull_request.head.repo.fork }}
-        uses: github/codeql-action/upload-sarif@99df26d4f13ea111d4ec1a7dddef6063f76b97e9 # v4.37.0
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: results.sarif
           category: scorecard
